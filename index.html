@@ -1,0 +1,984 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>梅花易數</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+/* Layout: one reading column, one page per step. Home with three entry buttons, a three-page casting wizard, a result page, and separate pages for the method and the introduction. */
+:root{
+  --bg:#f4f5f8;
+  --surface:#ffffff;
+  --surface2:#eceef4;
+  --fg:#1d2230;
+  --muted:#586074;
+  --line:#d8dce7;
+  --plum:#a3345f;
+  --plum-ink:#ffffff;
+  --plum-soft:#f6e4ec;
+  --bamboo:#3e6b5c;--water:#3a6ea5;
+  --good:#2b744d;
+  --warn:#9a5a12;
+  --bad:#b0352d;
+  --font-display:"LXGW WenKai TC","Noto Serif TC","PMingLiU",serif;
+  --font-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#13151d;--surface:#1b1e29;--surface2:#242838;--fg:#ebe9f1;--muted:#a0a6ba;--line:#2f3447;
+    --plum:#ea7fa5;--plum-ink:#1a0d13;--plum-soft:#35202c;--bamboo:#86bba8;--water:#86b4e6;--good:#6fc597;--warn:#e0a45c;--bad:#ef8b83;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#13151d;--surface:#1b1e29;--surface2:#242838;--fg:#ebe9f1;--muted:#a0a6ba;--line:#2f3447;
+  --plum:#ea7fa5;--plum-ink:#1a0d13;--plum-soft:#35202c;--bamboo:#86bba8;--water:#86b4e6;--good:#6fc597;--warn:#e0a45c;--bad:#ef8b83;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{
+  background:var(--bg);color:var(--fg);
+  font-family:var(--font-body);font-size:1rem;line-height:1.75;
+  padding-top:calc(24px + env(safe-area-inset-top,0px));
+  padding-bottom:calc(56px + env(safe-area-inset-bottom,0px));
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+}
+.wrap{max-width:880px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+h1,h2,h3{font-family:var(--font-display);font-weight:700;line-height:1.3;text-wrap:balance;margin:0}
+p{margin:0}
+a{color:var(--plum)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--plum);outline-offset:2px}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;padding-top:8px}
+.hero h1{font-size:clamp(2.4rem,9vw,3.6rem);letter-spacing:.08em}
+.hero .sub{font-family:var(--font-display);font-size:1.15rem;color:var(--plum);margin-top:4px}
+.hero .lede{color:var(--muted);margin-top:12px;max-width:34em}
+.branch{width:150px;height:auto;max-width:100%}
+.branch .stem{stroke:var(--muted);fill:none;stroke-width:2.2;stroke-linecap:round}
+.branch .fl{fill:var(--plum)}
+.branch .fc{fill:var(--plum-ink);opacity:.9}
+@media (max-width:520px){.hero{grid-template-columns:1fr}.branch{width:120px;order:-1}}
+
+.nav{display:flex;flex-wrap:wrap;gap:8px}
+.nav a{padding:6px 14px;border:1px solid var(--line);border-radius:999px;text-decoration:none;color:var(--fg);background:var(--surface);font-size:.95rem}
+.nav a:hover{border-color:var(--plum);color:var(--plum)}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,4vw,28px);display:flex;flex-direction:column;gap:20px;min-width:0}
+.card h2{font-size:1.5rem}
+.lead{color:var(--muted)}
+
+/* steps */
+.step{display:flex;flex-direction:column;gap:10px;min-width:0}
+.steph{display:flex;align-items:center;gap:10px;font-weight:700}
+.steph b{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--plum);color:var(--plum-ink);font-family:var(--font-display);font-size:.95rem;flex:none}
+textarea,select,input[type=number]{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-width:0}
+textarea{resize:vertical;min-height:72px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--surface2);border-radius:999px;padding:5px 12px;font-size:.9rem;cursor:pointer}
+.chip:hover{border-color:var(--plum)}
+.hint{color:var(--muted);font-size:.92rem}
+.seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.seg button{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 12px;cursor:pointer;text-align:left;display:flex;flex-direction:column;gap:2px}
+.seg button span{font-size:.85rem;color:var(--muted)}
+.seg button[aria-pressed="true"]{border-color:var(--plum);background:var(--plum-soft);box-shadow:inset 0 0 0 1px var(--plum)}
+.seg button[aria-pressed="true"] strong{color:var(--plum)}
+.panel{background:var(--bg);border:1px dashed var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field label{font-size:.9rem;color:var(--muted)}
+.row3{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.fact{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-width:0}
+.fact small{display:block;color:var(--muted);font-size:.8rem}
+.fact strong{font-family:var(--font-display);font-size:1.1rem;font-variant-numeric:tabular-nums}
+.calc{font-variant-numeric:tabular-nums;font-size:.95rem;color:var(--muted);overflow-wrap:anywhere}
+.calc b{color:var(--fg)}
+.btn{border:0;background:var(--plum);color:var(--plum-ink);border-radius:10px;padding:12px 22px;font-weight:700;cursor:pointer;align-self:flex-start}
+.btn:hover{filter:brightness(1.07)}
+.btn.ghost{background:transparent;color:var(--fg);border:1px solid var(--line);padding:8px 14px;font-weight:500}
+.btn.ghost:hover{border-color:var(--plum);color:var(--plum)}
+.btn.small{padding:8px 14px;font-size:.92rem}
+.msg{min-height:1.4em;font-size:.92rem;color:var(--bad)}
+
+/* result */
+.empty{color:var(--muted);display:flex;flex-direction:column;gap:6px}
+.empty ul{margin:6px 0 0;padding-left:1.2em}
+.qline{font-family:var(--font-display);font-size:1.2rem}
+.meta{color:var(--muted);font-size:.9rem}
+.verdict{border-radius:12px;padding:14px 16px;background:var(--plum-soft);display:flex;flex-direction:column;gap:4px}
+.verdict h3{font-size:1.25rem;color:var(--plum)}
+.trio{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.gua{border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px;align-items:flex-start;min-width:0}
+.gua .tag{font-size:.8rem;color:var(--muted);letter-spacing:.1em}
+.gua h3{font-size:1.25rem}
+.gua .kw{color:var(--muted);font-size:.92rem}
+.hexwrap{padding-right:30px}
+.hex{display:flex;flex-direction:column;gap:6px;width:110px}
+.hex.mini{width:42px;gap:3px}
+.ln{height:10px;display:flex;gap:10px;position:relative}
+.hex.mini .ln{height:5px;gap:5px}
+.ln i{display:block;flex:1;background:var(--fg);border-radius:2px}
+.ln.yin i{flex:0 0 calc(50% - 5px)}
+.hex.mini .ln.yin i{flex:0 0 calc(50% - 2.5px)}
+.ln.mv i{background:var(--plum)}
+.ln.mv::after{content:"動";position:absolute;right:-28px;top:50%;transform:translateY(-50%);font-size:.75rem;line-height:1;color:var(--plum);font-weight:700}
+.sect{display:flex;flex-direction:column;gap:6px}
+.sect h3{font-size:1.1rem}
+.rel{display:inline-block;padding:1px 10px;border-radius:999px;font-size:.85rem;font-weight:700;border:1px solid currentColor}
+.rel.good{color:var(--good)}.rel.mid{color:var(--warn)}.rel.bad{color:var(--bad)}
+.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.copybox{width:100%;min-height:120px;font-size:.9rem}
+
+/* history */
+.hist{display:flex;flex-direction:column;gap:8px;list-style:none;margin:0;padding:0}
+.hist li{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-width:0}
+.hist .open{flex:1;min-width:0;text-align:left;background:none;border:0;cursor:pointer;display:flex;flex-direction:column;padding:2px}
+.hist .open:hover strong{color:var(--plum)}
+.hist .open strong{overflow-wrap:anywhere}
+.hist .open span{font-size:.85rem;color:var(--muted)}
+.hist .del{background:none;border:0;color:var(--muted);cursor:pointer;padding:6px 8px;border-radius:8px}
+.hist .del:hover{color:var(--bad)}
+
+/* primer */
+.primer{display:flex;flex-direction:column;gap:28px}
+.primer section{display:flex;flex-direction:column;gap:10px;min-width:0}
+.primer h3{font-size:1.2rem}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.mini-card{border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.mini-card b{font-family:var(--font-display);font-size:1.1rem;color:var(--plum)}
+.steps{margin:0;padding-left:1.3em;display:flex;flex-direction:column;gap:6px}
+.formula{background:var(--bg);border-left:3px solid var(--plum);border-radius:0 10px 10px 0;padding:10px 14px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:480px;font-size:.93rem}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:middle}
+th{color:var(--muted);font-weight:500;font-size:.85rem}
+td.num{font-variant-numeric:tabular-nums}
+.tbl.narrow table{min-width:360px}
+details{border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+details+details{margin-top:8px}
+summary{cursor:pointer;font-weight:700}
+details p{margin-top:6px;color:var(--muted)}
+ul.plain{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:4px}
+.note{background:var(--surface2);border-radius:12px;padding:12px 16px;color:var(--muted);font-size:.93rem}
+footer{color:var(--muted);font-size:.85rem;text-align:center}
+@media (prefers-reduced-motion:no-preference){.btn{transition:filter .15s}}
+
+/* paged flow */
+[hidden]{display:none!important}
+body{margin:0}
+.view{display:flex;flex-direction:column;gap:20px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.back{background:none;border:1px solid var(--line);border-radius:999px;padding:6px 14px;cursor:pointer;color:var(--fg)}
+.back:hover{border-color:var(--plum);color:var(--plum)}
+.pagetitle{font-size:1.6rem}
+.prog{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:.9rem}
+.dots{display:flex;gap:6px}
+.dots i{display:block;width:28px;height:6px;border-radius:3px;background:var(--line)}
+.dots i.on{background:var(--plum)}
+a.btn{display:inline-block;text-decoration:none;text-align:center}
+.navrow{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;align-items:center}
+.navrow .btn{align-self:auto}
+.navrow .spacer{flex:1}
+.homebtns{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.bigbtn{display:flex;flex-direction:column;gap:4px;padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:var(--surface);text-decoration:none;color:var(--fg);min-width:0}
+.bigbtn strong{font-family:var(--font-display);font-size:1.25rem}
+.bigbtn span{color:var(--muted);font-size:.92rem}
+.bigbtn:hover{border-color:var(--plum)}
+.bigbtn.main{background:var(--plum);border-color:var(--plum);color:var(--plum-ink)}
+.bigbtn.main span{color:var(--plum-ink);opacity:.85}
+.bigbtn.main{align-items:center;justify-content:center;text-align:center;padding-block:22px}
+.bigbtn.main strong{font-size:1.8rem;letter-spacing:.15em}
+.stepbig{font-size:1.4rem}
+.tzfix{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:.92rem}
+.tzfix b{color:var(--fg)}
+
+/* font size control and layout safety */
+:root{--scale:1}
+html{font-size:calc(16px * var(--scale));-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{overflow-wrap:break-word}
+.fsbar{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:wrap}
+.fsbar span{color:var(--muted);font-size:.85rem;margin-right:2px}
+.fsbar button{border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:8px;min-width:40px;padding:4px 10px;cursor:pointer;line-height:1.4}
+.fsbar button[data-fs="0.9"]{font-size:.8rem}
+.fsbar button[data-fs="1"]{font-size:.95rem}
+.fsbar button[data-fs="1.2"]{font-size:1.1rem}
+.fsbar button[data-fs="1.4"]{font-size:1.25rem}
+.fsbar button[aria-pressed="true"]{border-color:var(--plum);background:var(--plum-soft);color:var(--plum);font-weight:700}
+.fact strong,.gua h3,.hist .open strong,.bigbtn strong,.verdict h3{overflow-wrap:anywhere}
+.view>*,.card>*,.panel>*{min-width:0}
+img,svg{max-width:100%}
+
+/* illustrations */
+.fig{margin:6px 0 0;display:flex;flex-direction:column;align-items:center;gap:8px}
+.fig svg{width:100%;max-width:360px;height:auto;display:block}
+.fig figcaption{font-size:.88rem;color:var(--muted);text-align:center;max-width:34em}
+.fig svg text{font-family:var(--font-display)}
+.f-fg{fill:var(--fg)}.f-bg{fill:var(--bg)}.f-s2{fill:var(--surface2)}.f-pl{fill:var(--plum)}.f-mu{fill:var(--muted)}
+.f-wm{fill:var(--warn)}.f-br{fill:var(--warn)}.f-wing{fill:var(--fg);fill-opacity:.35}
+.s-fg{stroke:var(--fg)}.s-mu{stroke:var(--muted)}.s-pl{stroke:var(--plum)}.s-line{stroke:var(--line)}
+.t-fg{fill:var(--fg)}.t-mu{fill:var(--muted)}
+.f-bb{fill:var(--bamboo)}.f-water{fill:var(--water)}
+.s-bb{stroke:var(--bamboo)}.s-water{stroke:var(--water)}.s-wm{stroke:var(--warn)}.s-bg{stroke:var(--bg)}
+.t-pl{fill:var(--plum)}.t-bgx{fill:var(--plum-ink)}
+.seg svg{width:30px;height:30px;margin-bottom:2px}
+.stagerow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:2px 0}
+.stagerow .arr{color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="fsbar" id="fsbar" role="group" aria-label="字體大小">
+  <span>字體大小</span>
+  <button type="button" data-fs="0.9" aria-pressed="false">小</button>
+  <button type="button" data-fs="1" aria-pressed="true">中</button>
+  <button type="button" data-fs="1.2" aria-pressed="false">大</button>
+  <button type="button" data-fs="1.4" aria-pressed="false">特大</button>
+</div>
+
+<!-- 首頁 -->
+<main id="v-home" class="view">
+  <p class="note" id="jsWarn"><b>目前無法執行網頁程式。</b>起卦與紀錄都無法使用。如果你是從檔案管理員、LINE 或預覽畫面開啟，請改用 Safari、Chrome 等瀏覽器，或使用網址連結開啟。</p>
+  <header class="hero">
+    <div>
+      <h1>梅花易數</h1>
+      <p class="sub">以數起卦，以卦觀變</p>
+      <p class="lede">寫下一個想問的問題，用現在的時間或三個數字起卦，看本卦、互卦、變卦與體用，再用白話讀出參考方向。不需要先懂易經，照著三個步驟走就可以。</p>
+    </div>
+    <svg class="branch" viewBox="0 0 150 130" role="img" aria-label="梅花枝">
+      <path class="stem" d="M6 124 C 38 96, 54 90, 76 66 S 112 30, 142 14"/>
+      <path class="stem" d="M54 90 C 60 70, 70 62, 80 58"/>
+      <path class="stem" d="M96 46 C 100 62, 112 70, 126 70"/>
+      <g>
+        <circle class="fl" cx="40" cy="98" r="9"/><circle class="fc" cx="40" cy="98" r="2.5"/>
+        <circle class="fl" cx="82" cy="54" r="10"/><circle class="fc" cx="82" cy="54" r="2.8"/>
+        <circle class="fl" cx="128" cy="70" r="8"/><circle class="fc" cx="128" cy="70" r="2.3"/>
+        <circle class="fl" cx="118" cy="28" r="9"/><circle class="fc" cx="118" cy="28" r="2.5"/>
+        <circle class="fl" cx="68" cy="82" r="6"/><circle class="fc" cx="68" cy="82" r="1.8"/>
+      </g>
+    </svg>
+  </header>
+
+  <div class="homebtns">
+    <a class="bigbtn main" href="#cast"><strong>開始起卦</strong></a>
+    <a class="bigbtn" href="#method"><strong>計算方法</strong><span>卦是怎麼算出來的</span></a>
+    <a class="bigbtn" href="#learn"><strong>認識梅花易數</strong><span>起源、名詞與怎麼讀卦</span></a>
+  </div>
+
+  <section class="card" id="history">
+    <h2>近期占問</h2>
+    <p class="lead">紀錄只存在這個瀏覽器裡，不會上傳。同一卦接著問的問題會收在同一筆。</p>
+    <ul class="hist" id="histList"></ul>
+    <div><button type="button" class="btn ghost small" id="histClear" hidden>清空全部紀錄</button></div>
+  </section>
+
+  <footer>梅花易數 · 教學與文化互動展示</footer>
+</main>
+
+<!-- 起卦：三步 -->
+<section id="v-cast" class="view" hidden>
+  <div class="topbar">
+    <button type="button" class="back" data-back>← 返回</button>
+    <div class="prog"><span id="progText">第 1 步，共 3 步</span><span class="dots"><i></i><i></i><i></i></span></div>
+  </div>
+
+  <div class="card" id="step1">
+    <h2 class="stepbig"><label for="q">第 1 步：你想問什麼？</label></h2>
+    <textarea id="q" rows="3" maxlength="120" placeholder="例如：這個月底的面試，我該怎麼準備？"></textarea>
+    <p class="hint">愈具體愈好。不知道怎麼寫，就點下面一句再改成自己的情況。</p>
+    <div class="chips" id="chips">
+      <button type="button" class="chip">我這次考試能否順利發揮？</button>
+      <button type="button" class="chip">這份工作適合繼續做下去嗎？</button>
+      <button type="button" class="chip">這段關係現在該怎麼走？</button>
+      <button type="button" class="chip">眼前這個選擇，該進還是該等？</button>
+    </div>
+    <p class="msg" id="msg1" role="status" aria-live="polite"></p>
+    <div class="navrow"><span class="spacer"></span><button type="button" class="btn" data-next>下一頁</button></div>
+  </div>
+
+  <div class="card" id="step2" hidden>
+    <h2 class="stepbig">第 2 步：數字從哪裡來？</h2>
+    <div class="seg" role="group" aria-label="取數方式" id="seg">
+      <button type="button" data-mode="time" aria-pressed="true"><svg viewBox="0 0 36 36" aria-hidden="true"><circle class="s-fg" cx="18" cy="18" r="13" fill="none" stroke-width="2.4"/><path class="s-pl" fill="none" stroke-width="2.6" stroke-linecap="round" d="M18 9 V18 L24 22"/></svg><strong>用此刻時間</strong><span>新手建議，自動換算農曆與時辰</span></button>
+      <button type="button" data-mode="heart" aria-pressed="false"><svg viewBox="0 0 36 36" aria-hidden="true"><path class="f-pl" d="M18 30 C 5 21 4 11 11 8 C 15 6.5 18 9.5 18 12 C 18 9.5 21 6.5 25 8 C 32 11 31 21 18 30 Z"/></svg><strong>心想隨機取數</strong><span>心裡想著問題，系統隨機給你三個數</span></button>
+      <button type="button" data-mode="manual" aria-pressed="false"><svg viewBox="0 0 36 36" aria-hidden="true"><rect class="s-fg" x="3" y="9" width="30" height="18" rx="5" fill="none" stroke-width="2.2"/><text class="t-fg" x="18" y="22.5" text-anchor="middle" font-size="12" font-weight="700">123</text></svg><strong>自己填數字</strong><span>看到、想到、聽到的任何正整數</span></button>
+    </div>
+    <p class="hint">梅花易數本來就取當下之數。不確定的話，選第一個即可。</p>
+    <div class="navrow"><button type="button" class="btn ghost" data-prev>上一頁</button><button type="button" class="btn" data-next>下一頁</button></div>
+  </div>
+
+  <div class="card" id="step3" hidden>
+    <h2 class="stepbig">第 3 步：確認這次用的三個數</h2>
+    <p class="meta" id="qshow"></p>
+
+    <div class="panel" id="panelTime">
+      <p class="tzfix">時間一律使用 <b>台灣時間</b></p>
+      <div class="facts" id="facts"></div>
+      <p class="steph" style="font-weight:700">這次用的三個數</p>
+      <p class="qline" id="timeNums" style="font-variant-numeric:tabular-nums"></p>
+      <p class="calc" id="calc"></p>
+      <p class="hint">問題碼由你寫的問題換算而來。問題不同，三個數就不同，卦也跟著不同。<a href="#method">看詳細說明</a></p>
+      <div class="actions">
+        <button type="button" class="btn ghost small" id="refresh">重新取此刻</button>
+        <a class="btn ghost small" href="#method">看計算方法</a>
+      </div>
+    </div>
+
+    <div class="panel" id="panelHeart" hidden>
+      <p class="hint">安靜下來，心裡想著剛才寫的問題。下面是隨機給你的三個數，不滿意可以重新取。</p>
+      <div class="facts" id="heartFacts"></div>
+      <div><button type="button" class="btn ghost small" id="heartBtn">重新隨機取數</button></div>
+    </div>
+
+    <div class="panel" id="panelManual" hidden>
+      <div class="row3">
+        <div class="field"><label for="n1">第一個數（定上卦）</label><input id="n1" type="number" min="1" max="99999999" step="1" inputmode="numeric" value="3"></div>
+        <div class="field"><label for="n2">第二個數（定下卦）</label><input id="n2" type="number" min="1" max="99999999" step="1" inputmode="numeric" value="8"></div>
+        <div class="field"><label for="n3">第三個數（定動爻）</label><input id="n3" type="number" min="1" max="99999999" step="1" inputmode="numeric" value="15"></div>
+      </div>
+      <p class="hint">以上是範例數字，可以直接改。只填一個數也可以，把它填在前兩格即可。</p>
+      <div class="facts" id="manualTiles"></div>
+      <p class="hint">每個數字都會再加上由問題換算的問題碼。<a href="#method">看詳細說明</a></p>
+    </div>
+
+    <p class="msg" id="msg3" role="status" aria-live="polite"></p>
+    <div class="navrow"><button type="button" class="btn ghost" data-prev>上一頁</button><button type="button" class="btn" id="go">開始起卦</button></div>
+  </div>
+</section>
+
+<!-- 結果 -->
+<section id="v-result" class="view" hidden>
+  <div class="topbar">
+    <button type="button" class="back" data-home>← 回首頁</button>
+  </div>
+  <div class="card" id="result" aria-live="polite">
+    <h2>卦象與解讀</h2>
+    <div id="resultBody" class="empty">
+      <p>起卦後，結果會出現在這裡。</p>
+    </div>
+  </div>
+  <div class="navrow">
+    <button type="button" class="btn" id="again">再起一卦</button>
+    <a class="btn ghost" href="#method">這個卦怎麼算的</a>
+    <button type="button" class="btn ghost" data-home>回首頁</button>
+  </div>
+</section>
+
+<!-- 計算方法 -->
+<section id="v-method" class="view" hidden>
+  <div class="topbar"><button type="button" class="back" data-back>← 返回</button></div>
+  <h2 class="pagetitle">計算方法</h2>
+  <div class="card primer">
+<section>
+    <h3>這個網頁用什麼時間</h3>
+    <p>「用此刻時間」一律使用<b>台灣時間</b>（UTC+8，台灣沒有夏令時間）。同一個瞬間，所有人在這個網頁起出的卦都一樣，不會因為手機的時區設定而不同。</p>
+  </section>
+  <section>
+    <h3>時間起卦的算法</h3>
+    <p>先把台灣時間換成農曆，再把地支換成數字（子 1、丑 2、寅 3……亥 12）：</p>
+    <div class="formula">
+      上卦：（年支數＋農曆月＋農曆日）÷ 8 的餘數<br>
+      下卦：（年支數＋農曆月＋農曆日＋時辰數）÷ 8 的餘數<br>
+      動爻：（年支數＋農曆月＋農曆日＋時辰數）÷ 6 的餘數
+    </div>
+    <p>餘數對應八卦：1 乾、2 兌、3 離、4 震、5 巽、6 坎、7 艮、8 坤。整除時，餘數當作 8（動爻則當作 6）。</p>
+  </section>
+  <section>
+    <h3>算一個例子</h3>
+    <p id="exIntro">以下是傳統算法的示範（還沒加問題碼，問題碼見後面的說明）：2026 年 11 月 6 日上午 10:59（台灣時間），農曆九月廿八，巳時。</p>
+    <ul class="plain" id="exList">
+      <li>年支：2026 年是午年，數為 7；月 9；日 28。7＋9＋28＝<b>44</b>。</li>
+      <li>時辰：巳時，數為 6。44＋6＝<b>50</b>。</li>
+      <li>上卦：44 ÷ 8 餘 4，是<b>震</b>。</li>
+      <li>下卦：50 ÷ 8 餘 2，是<b>兌</b>。</li>
+      <li>動爻：50 ÷ 6 餘 2，是<b>第 2 爻</b>。</li>
+      <li>本卦：上震下兌，雷澤歸妹。第 2 爻一變（實線變斷線），下卦兌變成震，得到變卦震為雷。</li>
+    </ul>
+    <figure class="fig"><svg viewBox="0 0 340 400" role="img" aria-label="起卦流程圖"><defs><marker id="pa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="f-pl" d="M0 0 L10 5 L0 10 Z"/></marker></defs><rect class="f-s2" x="30" y="8" width="280" height="54" rx="12"/><text class="t-fg" x="170" y="31" text-anchor="middle" font-size="15" font-weight="700">台灣時間</text><text class="t-mu" x="170" y="50" text-anchor="middle" font-size="12" id="fl1">例：2026/11/06 10:59</text><path class="s-pl" fill="none" stroke-width="2.4" stroke-linecap="round" marker-end="url(#pa)" d="M170 64 V84"/><rect class="f-s2" x="30" y="88" width="280" height="54" rx="12"/><text class="t-fg" x="170" y="111" text-anchor="middle" font-size="15" font-weight="700">換成農曆與時辰</text><text class="t-mu" x="170" y="130" text-anchor="middle" font-size="12" id="fl2">九月廿八，巳時（序號 6）</text><path class="s-pl" fill="none" stroke-width="2.4" stroke-linecap="round" marker-end="url(#pa)" d="M170 144 V164"/><rect class="f-s2" x="30" y="168" width="280" height="54" rx="12"/><text class="t-fg" x="170" y="191" text-anchor="middle" font-size="15" font-weight="700">得到三個數</text><text class="t-mu" x="170" y="210" text-anchor="middle" font-size="12" id="fl3">44　50　50</text><path class="s-pl" fill="none" stroke-width="2.4" stroke-linecap="round" marker-end="url(#pa)" d="M170 224 V244"/><rect class="f-s2" x="30" y="248" width="280" height="54" rx="12"/><text class="t-fg" x="170" y="271" text-anchor="middle" font-size="15" font-weight="700">用餘數定卦</text><text class="t-mu" x="170" y="290" text-anchor="middle" font-size="12" id="fl4">上卦震、下卦兌、動爻第 2 爻</text><path class="s-pl" fill="none" stroke-width="2.4" stroke-linecap="round" marker-end="url(#pa)" d="M170 304 V324"/><rect class="f-pl" x="30" y="328" width="280" height="54" rx="12"/><text class="t-bgx" x="170" y="351" text-anchor="middle" font-size="15" font-weight="700">排出三個卦</text><text class="t-bgx" x="170" y="370" text-anchor="middle" font-size="12" id="fl5">雷澤歸妹 → 水火既濟 → 震為雷</text></svg><figcaption>傳統算法的流程示範（內容依你開啟頁面的這一刻自動更新），還沒加問題碼。網頁會再把問題碼加到三個數上，見下方說明。</figcaption></figure>
+  </section>
+  <section>
+    <h3>互卦與變卦怎麼取</h3>
+    <p>六爻從下往上數。<b>互卦</b>取第 2、3、4 爻當下卦，第 3、4、5 爻當上卦。<b>變卦</b>把動爻的陰陽互換（實線變斷線，斷線變實線），其他爻不變。</p>
+    <figure class="fig"><svg viewBox="0 0 340 210" role="img" aria-label="互卦的取法示意圖" id="exHuSvg"><rect class="f-fg" x="24" y="129" width="64" height="9" rx="1.5"/><rect class="f-pl" x="24" y="112" width="64" height="9" rx="1.5"/><rect class="f-pl" x="24" y="95" width="26.2" height="4.5" rx="1.5"/><rect class="f-pl" x="61.8" y="95" width="26.2" height="4.5" rx="1.5"/><rect class="f-bb" x="24" y="99.5" width="26.2" height="4.5" rx="1.5"/><rect class="f-bb" x="61.8" y="99.5" width="26.2" height="4.5" rx="1.5"/><rect class="f-pl" x="24" y="78" width="64" height="4.5" rx="1.5"/><rect class="f-bb" x="24" y="82.5" width="64" height="4.5" rx="1.5"/><rect class="f-bb" x="24" y="61" width="26.2" height="9" rx="1.5"/><rect class="f-bb" x="61.8" y="61" width="26.2" height="9" rx="1.5"/><rect class="f-fg" x="24" y="44" width="26.2" height="9" rx="1.5"/><rect class="f-fg" x="61.8" y="44" width="26.2" height="9" rx="1.5"/><text class="t-fg" x="56" y="24" text-anchor="middle" font-size="14" font-weight="700">本卦</text><text class="t-fg" x="56" y="170" text-anchor="middle" font-size="13">雷澤歸妹</text><path class="s-mu" fill="none" stroke-width="2" stroke-linecap="round" d="M138 90 H178 M171 84 L178 90 L171 96"/><rect class="f-pl" x="208" y="129" width="64" height="9" rx="1.5"/><rect class="f-pl" x="208" y="112" width="26.2" height="9" rx="1.5"/><rect class="f-pl" x="245.8" y="112" width="26.2" height="9" rx="1.5"/><rect class="f-pl" x="208" y="95" width="64" height="9" rx="1.5"/><rect class="f-bb" x="208" y="78" width="26.2" height="9" rx="1.5"/><rect class="f-bb" x="245.8" y="78" width="26.2" height="9" rx="1.5"/><rect class="f-bb" x="208" y="61" width="64" height="9" rx="1.5"/><rect class="f-bb" x="208" y="44" width="26.2" height="9" rx="1.5"/><rect class="f-bb" x="245.8" y="44" width="26.2" height="9" rx="1.5"/><text class="t-fg" x="240" y="24" text-anchor="middle" font-size="14" font-weight="700">互卦</text><text class="t-fg" x="240" y="170" text-anchor="middle" font-size="13">水火既濟</text><rect class="f-pl" x="28" y="188" width="12" height="12" rx="2"/><text class="t-fg" x="46" y="199" font-size="12">二、三、四爻 → 下卦</text><rect class="f-bb" x="172" y="188" width="12" height="12" rx="2"/><text class="t-fg" x="190" y="199" font-size="12">三、四、五爻 → 上卦</text></svg><figcaption>互卦取本卦中間四爻：二、三、四爻當下卦，三、四、五爻當上卦。三、四爻會被兩邊共用。</figcaption></figure>
+  </section>
+  <section>
+    <h3>本網頁多加的一步：問題碼</h3>
+    <p>傳統的時間起卦只看時間，同一個瞬間，不論誰問什麼，都是同一個卦。為了讓「不同的問題有各自的卦」，本網頁把你寫的問題換成三個<b>問題碼</b>（0 到 839 的數字），分別加到三個數上，再照前面的方式除。</p>
+    <p id="exQ1">例：問「這份工作適合繼續做下去嗎？」，問題碼是 404、759、633。前面例子的三個數 44、50、50，就變成 448、809、683：</p>
+    <ul class="plain" id="exQList">
+      <li>448 ÷ 8 整除，餘數當作 8，上卦是<b>坤</b>。</li>
+      <li>809 ÷ 8 餘 1，下卦是<b>乾</b>。</li>
+      <li>683 ÷ 6 餘 5，動爻是<b>第 5 爻</b>。</li>
+      <li>本卦地天泰，互卦雷澤歸妹，第 5 爻一變，得到變卦水天需。</li>
+    </ul>
+    <p>問題多一個字、少一個字，問題碼就完全不同，所以卦也不同。空白不會影響結果。同樣的問題在同一個時辰（兩小時）內再起一次，用時間起卦會得到同一個卦，這是正常的。心想隨機取數每次都重新抽數，結果通常不同。</p>
+    <p>要注意兩點：這一步是本網頁自己的設計，不是傳統梅花易數的做法。另外，卦一共只有 384 種組合，所以兩個不同的問題偶爾仍會碰巧得到同一個卦，機率約 384 分之一。</p>
+  </section>
+  <section>
+    <h3>心想隨機取數與自己填數</h3>
+    <p>這兩種方式直接用三個數，不經過農曆：（第一個數＋問題碼）÷ 8 的餘數定上卦，（第二個數＋問題碼）÷ 8 的餘數定下卦，（第三個數＋問題碼）÷ 6 的餘數定動爻。只給一個數時，把它同時當成第一、第二個數，第三個數取兩數之和。心想隨機取數的三個數每次都會重新抽。</p>
+  </section>
+  <section>
+    <h3>八卦對照表</h3>
+    <div class="tbl"><table id="triTable"></table></div>
+  </section>
+  <section>
+    <h3>十二時辰對照表</h3>
+    <div class="tbl narrow"><table id="brTable"></table></div>
+    <p class="hint">子時從前一天晚上 11 點開始。本頁 23:00 之後仍使用當天的農曆日期。</p>
+    <figure class="fig"><svg viewBox="0 0 340 340" role="img" aria-label="十二時辰圓環圖"><path class="f-s2 s-line" stroke-width="1.5" d="M131.2 25.1 A150 150 0 0 1 208.8 25.1 L186 110.1 A62 62 0 0 0 154 110.1Z"/><text class="t-fg" x="170" y="59" text-anchor="middle" font-size="22" font-weight="700">子</text><text class="t-mu" x="170" y="74" text-anchor="middle" font-size="10.5">23–1</text><path class="f-bg s-line" stroke-width="1.5" d="M208.8 25.1 A150 150 0 0 1 276.1 63.9 L213.8 126.2 A62 62 0 0 0 186 110.1Z"/><text class="t-fg" x="226.5" y="74.1" text-anchor="middle" font-size="22" font-weight="700">丑</text><text class="t-mu" x="226.5" y="89.1" text-anchor="middle" font-size="10.5">1–3</text><path class="f-s2 s-line" stroke-width="1.5" d="M276.1 63.9 A150 150 0 0 1 314.9 131.2 L229.9 154 A62 62 0 0 0 213.8 126.2Z"/><text class="t-fg" x="267.9" y="115.5" text-anchor="middle" font-size="22" font-weight="700">寅</text><text class="t-mu" x="267.9" y="130.5" text-anchor="middle" font-size="10.5">3–5</text><path class="f-bg s-line" stroke-width="1.5" d="M314.9 131.2 A150 150 0 0 1 314.9 208.8 L229.9 186 A62 62 0 0 0 229.9 154Z"/><text class="t-fg" x="283" y="172" text-anchor="middle" font-size="22" font-weight="700">卯</text><text class="t-mu" x="283" y="187" text-anchor="middle" font-size="10.5">5–7</text><path class="f-s2 s-line" stroke-width="1.5" d="M314.9 208.8 A150 150 0 0 1 276.1 276.1 L213.8 213.8 A62 62 0 0 0 229.9 186Z"/><text class="t-fg" x="267.9" y="228.5" text-anchor="middle" font-size="22" font-weight="700">辰</text><text class="t-mu" x="267.9" y="243.5" text-anchor="middle" font-size="10.5">7–9</text><path class="f-bg s-line" stroke-width="1.5" d="M276.1 276.1 A150 150 0 0 1 208.8 314.9 L186 229.9 A62 62 0 0 0 213.8 213.8Z"/><text class="t-fg" x="226.5" y="269.9" text-anchor="middle" font-size="22" font-weight="700">巳</text><text class="t-mu" x="226.5" y="284.9" text-anchor="middle" font-size="10.5">9–11</text><path class="f-s2 s-line" stroke-width="1.5" d="M208.8 314.9 A150 150 0 0 1 131.2 314.9 L154 229.9 A62 62 0 0 0 186 229.9Z"/><text class="t-fg" x="170" y="285" text-anchor="middle" font-size="22" font-weight="700">午</text><text class="t-mu" x="170" y="300" text-anchor="middle" font-size="10.5">11–13</text><path class="f-bg s-line" stroke-width="1.5" d="M131.2 314.9 A150 150 0 0 1 63.9 276.1 L126.2 213.8 A62 62 0 0 0 154 229.9Z"/><text class="t-fg" x="113.5" y="269.9" text-anchor="middle" font-size="22" font-weight="700">未</text><text class="t-mu" x="113.5" y="284.9" text-anchor="middle" font-size="10.5">13–15</text><path class="f-s2 s-line" stroke-width="1.5" d="M63.9 276.1 A150 150 0 0 1 25.1 208.8 L110.1 186 A62 62 0 0 0 126.2 213.8Z"/><text class="t-fg" x="72.1" y="228.5" text-anchor="middle" font-size="22" font-weight="700">申</text><text class="t-mu" x="72.1" y="243.5" text-anchor="middle" font-size="10.5">15–17</text><path class="f-bg s-line" stroke-width="1.5" d="M25.1 208.8 A150 150 0 0 1 25.1 131.2 L110.1 154 A62 62 0 0 0 110.1 186Z"/><text class="t-fg" x="57" y="172" text-anchor="middle" font-size="22" font-weight="700">酉</text><text class="t-mu" x="57" y="187" text-anchor="middle" font-size="10.5">17–19</text><path class="f-s2 s-line" stroke-width="1.5" d="M25.1 131.2 A150 150 0 0 1 63.9 63.9 L126.2 126.2 A62 62 0 0 0 110.1 154Z"/><text class="t-fg" x="72.1" y="115.5" text-anchor="middle" font-size="22" font-weight="700">戌</text><text class="t-mu" x="72.1" y="130.5" text-anchor="middle" font-size="10.5">19–21</text><path class="f-bg s-line" stroke-width="1.5" d="M63.9 63.9 A150 150 0 0 1 131.2 25.1 L154 110.1 A62 62 0 0 0 126.2 126.2Z"/><text class="t-fg" x="113.5" y="74.1" text-anchor="middle" font-size="22" font-weight="700">亥</text><text class="t-mu" x="113.5" y="89.1" text-anchor="middle" font-size="10.5">21–23</text><text class="t-fg" x="170" y="166" text-anchor="middle" font-size="15" font-weight="700">十二時辰</text><text class="t-mu" x="170" y="186" text-anchor="middle" font-size="11">一個時辰 2 小時</text></svg><figcaption>子時在最上方，從前一天晚上 11 點開始，順時針一圈是一天。每個時辰兩小時，起卦時用它的序號（子 1 到亥 12）。</figcaption></figure>
+  </section>
+  <section>
+    <h3>體與用，五行生剋</h3>
+    <p>動爻所在的那一側叫「用」，代表事情、對方或外在的變化。另一側叫「體」，代表你自己或你這邊。看兩者的五行關係（木生火、火生土、土生金、金生水、水生木；木剋土、土剋水、水剋火、火剋金、金剋木）：</p>
+    <div class="tbl narrow"><table>
+      <thead><tr><th>關係</th><th>白話意思</th><th>傾向</th></tr></thead>
+      <tbody>
+        <tr><td>用生體</td><td>外力在幫你，得到支持</td><td>較順</td></tr>
+        <tr><td>體剋用</td><td>你能掌握局面，但要花力氣</td><td>可成，費力</td></tr>
+        <tr><td>比和</td><td>雙方同類，彼此相安</td><td>平穩</td></tr>
+        <tr><td>體生用</td><td>你付出較多，容易耗損</td><td>耗力</td></tr>
+        <tr><td>用剋體</td><td>外在壓力大，阻力明顯</td><td>需謹慎</td></tr>
+      </tbody>
+    </table></div>
+    <figure class="fig"><svg viewBox="0 0 340 190" role="img" aria-label="體卦與用卦的分法"><g><rect class="f-pl" fill-opacity=".14" x="20" y="91" width="80" height="51" rx="8"/><rect class="f-fg" x="28" y="129" width="64" height="9" rx="1.5"/><rect class="f-pl" x="28" y="112" width="64" height="9" rx="1.5"/><rect class="f-fg" x="28" y="95" width="26.2" height="9" rx="1.5"/><rect class="f-fg" x="65.8" y="95" width="26.2" height="9" rx="1.5"/><rect class="f-fg" x="28" y="78" width="64" height="9" rx="1.5"/><rect class="f-fg" x="28" y="61" width="26.2" height="9" rx="1.5"/><rect class="f-fg" x="65.8" y="61" width="26.2" height="9" rx="1.5"/><rect class="f-fg" x="28" y="44" width="26.2" height="9" rx="1.5"/><rect class="f-fg" x="65.8" y="44" width="26.2" height="9" rx="1.5"/><text class="t-fg" x="60" y="24" text-anchor="middle" font-size="14" font-weight="700">動爻在下卦</text><text class="t-fg" x="106" y="70.5" font-size="13" font-weight="700">體（你）</text><text class="t-pl" x="106" y="121.5" font-size="13" font-weight="700">用（事情）</text></g><g><rect class="f-pl" fill-opacity=".14" x="188" y="40" width="80" height="51" rx="8"/><rect class="f-fg" x="196" y="129" width="64" height="9" rx="1.5"/><rect class="f-fg" x="196" y="112" width="64" height="9" rx="1.5"/><rect class="f-fg" x="196" y="95" width="26.2" height="9" rx="1.5"/><rect class="f-fg" x="233.8" y="95" width="26.2" height="9" rx="1.5"/><rect class="f-fg" x="196" y="78" width="64" height="9" rx="1.5"/><rect class="f-pl" x="196" y="61" width="26.2" height="9" rx="1.5"/><rect class="f-pl" x="233.8" y="61" width="26.2" height="9" rx="1.5"/><rect class="f-fg" x="196" y="44" width="26.2" height="9" rx="1.5"/><rect class="f-fg" x="233.8" y="44" width="26.2" height="9" rx="1.5"/><text class="t-fg" x="228" y="24" text-anchor="middle" font-size="14" font-weight="700">動爻在上卦</text><text class="t-pl" x="274" y="70.5" font-size="13" font-weight="700">用（事情）</text><text class="t-fg" x="274" y="121.5" font-size="13" font-weight="700">體（你）</text></g><text class="t-mu" x="60" y="178" text-anchor="middle" font-size="11.5">下卦是用，上卦是體</text><text class="t-mu" x="228" y="178" text-anchor="middle" font-size="11.5">上卦是用，下卦是體</text></svg><figcaption>動爻在哪一邊，那一邊就是用（粉色底），另一邊是體。紅色線是動爻。</figcaption></figure><figure class="fig"><svg viewBox="0 0 340 330" role="img" aria-label="五行相生相剋圖"><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="f-pl" d="M0 0 L10 5 L0 10 Z"/></marker><marker id="ak" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="f-mu" d="M0 0 L10 5 L0 10 Z"/></marker></defs><path class="s-mu" fill="none" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#ak)" d="M178.3 85.7 L226.3 233.3"/><path class="s-mu" fill="none" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#ak)" d="M252.8 151.9 L127.2 243.1"/><path class="s-mu" fill="none" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#ak)" d="M212.8 243.1 L87.2 151.9"/><path class="s-mu" fill="none" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#ak)" d="M113.7 233.3 L161.7 85.7"/><path class="s-mu" fill="none" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#ak)" d="M92.4 136 L247.6 136"/><path class="s-pl" fill="none" stroke-width="2.4" marker-end="url(#ah)" d="M191.8 75.9 L252.8 120.1"/><path class="s-pl" fill="none" stroke-width="2.4" marker-end="url(#ah)" d="M266.3 161.7 L243 233.3"/><path class="s-pl" fill="none" stroke-width="2.4" marker-end="url(#ah)" d="M207.7 259 L132.3 259"/><path class="s-pl" fill="none" stroke-width="2.4" marker-end="url(#ah)" d="M97 233.3 L73.7 161.7"/><path class="s-pl" fill="none" stroke-width="2.4" marker-end="url(#ah)" d="M87.2 120.1 L148.2 75.9"/><circle class="f-bg s-line" stroke-width="2" cx="170" cy="60" r="26"/><text class="t-fg" x="170" y="68" text-anchor="middle" font-size="24" font-weight="700">木</text><circle class="f-bg s-line" stroke-width="2" cx="274.6" cy="136" r="26"/><text class="t-fg" x="274.6" y="144" text-anchor="middle" font-size="24" font-weight="700">火</text><circle class="f-bg s-line" stroke-width="2" cx="234.7" cy="259" r="26"/><text class="t-fg" x="234.7" y="267" text-anchor="middle" font-size="24" font-weight="700">土</text><circle class="f-bg s-line" stroke-width="2" cx="105.3" cy="259" r="26"/><text class="t-fg" x="105.3" y="267" text-anchor="middle" font-size="24" font-weight="700">金</text><circle class="f-bg s-line" stroke-width="2" cx="65.4" cy="136" r="26"/><text class="t-fg" x="65.4" y="144" text-anchor="middle" font-size="24" font-weight="700">水</text><text class="t-mu" x="170" y="316" text-anchor="middle" font-size="12">實線：相生　　虛線：相剋</text></svg><figcaption>外圈實線是相生：木生火、火生土、土生金、金生水、水生木。內部虛線是相剋：木剋土、土剋水、水剋火、火剋金、金剋木。</figcaption></figure>
+  </section>
+  </div>
+  <div class="navrow"><a class="btn ghost" href="#learn">認識梅花易數</a><button type="button" class="btn ghost" data-home>回首頁</button><a class="btn" href="#cast">開始起卦</a></div>
+</section>
+
+<!-- 認識梅花易數 -->
+<section id="v-learn" class="view" hidden>
+  <div class="topbar"><button type="button" class="back" data-back>← 返回</button></div>
+  <h2 class="pagetitle">認識梅花易數</h2>
+  <div class="card primer">
+<section>
+    <h3>它是什麼</h3>
+    <p>梅花易數是以「數」和「象」為核心的易學占法，相傳為北宋學者邵雍（邵康節）所創。它不用銅錢或蓍草，而是取當下的年月日時，或是你看到、聽到、想到的數字，換成八卦，排出一個卦，再從卦象的變化讀出事情的狀態。</p>
+    <p>名稱的由來有一個流行的故事：邵雍在梅樹旁看見兩隻麻雀爭枝而墜地，就以此刻的情景起卦，推斷出事情的發展，後人因此稱這套方法為「梅花易數」。這個故事出自民間流傳，史料上難以確認，可以當作文化故事來讀。</p>
+    <figure class="fig"><svg viewBox="0 0 340 190" role="img" aria-label="兩隻麻雀停在梅花枝上的插圖">
+  <path class="s-mu" fill="none" stroke-width="5" stroke-linecap="round" d="M8 178 C 74 150, 128 142, 178 122 S 276 66, 330 28"/>
+  <path class="s-mu" fill="none" stroke-width="3" stroke-linecap="round" d="M120 142 C 132 118, 150 106, 168 100"/>
+  <path class="s-mu" fill="none" stroke-width="3" stroke-linecap="round" d="M250 82 C 262 98, 280 104, 304 102"/>
+  <circle class="f-pl" cx="168" cy="90.6" r="6.6"/><circle class="f-pl" cx="175.1" cy="95.7" r="6.6"/><circle class="f-pl" cx="172.4" cy="104" r="6.6"/><circle class="f-pl" cx="163.6" cy="104" r="6.6"/><circle class="f-pl" cx="160.9" cy="95.7" r="6.6"/><circle class="f-bg" cx="168" cy="98" r="3.4"/><circle class="f-wm" cx="168" cy="98" r="1.4"/><circle class="f-pl" cx="305" cy="94.2" r="6.1"/><circle class="f-pl" cx="311.5" cy="98.9" r="6.1"/><circle class="f-pl" cx="309" cy="106.5" r="6.1"/><circle class="f-pl" cx="301" cy="106.5" r="6.1"/><circle class="f-pl" cx="298.5" cy="98.9" r="6.1"/><circle class="f-bg" cx="305" cy="101" r="3.1"/><circle class="f-wm" cx="305" cy="101" r="1.3"/><circle class="f-pl" cx="60" cy="153.8" r="5.5"/><circle class="f-pl" cx="65.9" cy="158.1" r="5.5"/><circle class="f-pl" cx="63.6" cy="165" r="5.5"/><circle class="f-pl" cx="56.4" cy="165" r="5.5"/><circle class="f-pl" cx="54.1" cy="158.1" r="5.5"/><circle class="f-bg" cx="60" cy="160" r="2.8"/><circle class="f-wm" cx="60" cy="160" r="1.2"/><circle class="f-pl" cx="300" cy="27.8" r="5.5"/><circle class="f-pl" cx="305.9" cy="32.1" r="5.5"/><circle class="f-pl" cx="303.6" cy="39" r="5.5"/><circle class="f-pl" cx="296.4" cy="39" r="5.5"/><circle class="f-pl" cx="294.1" cy="32.1" r="5.5"/><circle class="f-bg" cx="300" cy="34" r="2.8"/><circle class="f-wm" cx="300" cy="34" r="1.2"/><circle class="f-pl" cx="226" cy="99" r="4.4"/><circle class="f-pl" cx="230.7" cy="102.5" r="4.4"/><circle class="f-pl" cx="228.9" cy="108" r="4.4"/><circle class="f-pl" cx="223.1" cy="108" r="4.4"/><circle class="f-pl" cx="221.3" cy="102.5" r="4.4"/><circle class="f-bg" cx="226" cy="104" r="2.2"/><circle class="f-wm" cx="226" cy="104" r="1"/>
+  <g transform="translate(102 117) scale(1 1)">
+    <path class="f-br" d="M-14 2 L-38 12 L-32 -3 Z"/>
+    <ellipse class="f-br" cx="0" cy="0" rx="19" ry="12"/>
+    <ellipse class="f-s2" cx="4" cy="5" rx="12" ry="6.5"/>
+    <path class="f-wing" d="M-9 -3 Q4 -12 16 -1 Q4 7 -9 -3Z"/>
+    <circle class="f-br" cx="17" cy="-10" r="8.5"/>
+    <circle class="f-s2" cx="20" cy="-6.5" r="3.2"/>
+    <circle class="f-fg" cx="20" cy="-12" r="1.5"/>
+    <polygon class="f-fg" points="24.5,-11 32,-8.5 24.5,-7.5"/>
+    <path class="s-fg" d="M-3 11 L-3 17 M5 11 L5 17" fill="none" stroke-width="1.6" stroke-linecap="round"/>
+  </g><g transform="translate(226 70) scale(-1 1)">
+    <path class="f-br" d="M-14 2 L-38 12 L-32 -3 Z"/>
+    <ellipse class="f-br" cx="0" cy="0" rx="19" ry="12"/>
+    <ellipse class="f-s2" cx="4" cy="5" rx="12" ry="6.5"/>
+    <path class="f-wing" d="M-9 -3 Q4 -12 16 -1 Q4 7 -9 -3Z"/>
+    <circle class="f-br" cx="17" cy="-10" r="8.5"/>
+    <circle class="f-s2" cx="20" cy="-6.5" r="3.2"/>
+    <circle class="f-fg" cx="20" cy="-12" r="1.5"/>
+    <polygon class="f-fg" points="24.5,-11 32,-8.5 24.5,-7.5"/>
+    <path class="s-fg" d="M-3 11 L-3 17 M5 11 L5 17" fill="none" stroke-width="1.6" stroke-linecap="round"/>
+  </g>
+</svg><figcaption>兩隻麻雀停在梅枝上的示意圖。相傳邵雍見到類似的景象而起卦，這是流傳的民間故事，不是史實。</figcaption></figure><figure class="fig"><svg viewBox="0 0 340 160" role="img" aria-label="梅花易數的歷史時間軸"><path class="s-line" stroke-width="4" stroke-linecap="round" d="M30 78 H310"/><circle class="f-bg s-pl" stroke-width="3" cx="44" cy="78" r="11"/><text class="t-mu" x="44" y="48" text-anchor="middle" font-size="12">傳說</text><text class="t-fg" x="44" y="116" text-anchor="middle" font-size="16" font-weight="700">八卦</text><circle class="f-bg s-pl" stroke-width="3" cx="128" cy="78" r="11"/><text class="t-mu" x="128" y="48" text-anchor="middle" font-size="12">周代</text><text class="t-fg" x="128" y="116" text-anchor="middle" font-size="16" font-weight="700">易經</text><circle class="f-bg s-pl" stroke-width="3" cx="212" cy="78" r="11"/><text class="t-mu" x="212" y="48" text-anchor="middle" font-size="12">北宋</text><text class="t-fg" x="212" y="116" text-anchor="middle" font-size="16" font-weight="700">邵雍</text><circle class="f-pl " stroke-width="3" cx="296" cy="78" r="11"/><text class="t-mu" x="296" y="48" text-anchor="middle" font-size="12">流傳至今</text><text class="t-fg" x="296" y="116" text-anchor="middle" font-size="14" font-weight="700">梅花易數</text><text class="t-mu" x="170" y="148" text-anchor="middle" font-size="11">邵雍（1011–1077）相傳為梅花易數的創始者</text></svg><figcaption>八卦與易經是更早的基礎，北宋的邵雍被後人視為梅花易數的創始者，一路流傳到現在。</figcaption></figure>
+  </section>
+  <section>
+    <h3>四個關鍵詞</h3>
+    <div class="cols">
+      <div class="mini-card"><b>數</b><p>把時間或數字，除以 8 或 6 取餘數，變成卦與動爻。</p></div>
+      <div class="mini-card"><b>象</b><p>每個卦都有自然物象與意義，例如天、澤、火、雷、風、水、山、地。</p></div>
+      <div class="mini-card"><b>變</b><p>動爻一變，本卦變成變卦，代表事情接下來的走向。</p></div>
+      <div class="mini-card"><b>體用</b><p>把卦分成「自己」與「事情」兩側，再看五行的生剋。</p></div>
+    </div>
+    <figure class="fig"><svg viewBox="0 0 340 340" role="img" aria-label="八卦圓盤圖"><circle class="f-s2" cx="170" cy="170" r="150"/><circle class="s-line" fill="none" stroke-width="1.5" cx="170" cy="170" r="150"/><circle class="f-bg" cx="170" cy="170" r="60"/><circle class="s-line" fill="none" stroke-width="1.5" cx="170" cy="170" r="60"/><text class="t-fg" x="170" y="166" text-anchor="middle" font-size="22" font-weight="700">八卦</text><text class="t-mu" x="170" y="188" text-anchor="middle" font-size="11">括號為先天序數</text><g><rect class="f-fg" x="151" y="61" width="38" height="6" rx="1.5"/><rect class="f-fg" x="151" y="50" width="38" height="6" rx="1.5"/><rect class="f-fg" x="151" y="39" width="38" height="6" rx="1.5"/><text class="t-fg" x="170" y="87" text-anchor="middle" font-size="14" font-weight="700">乾 天</text><text class="t-mu" x="170" y="100" text-anchor="middle" font-size="10">（1）</text></g><g><rect class="f-fg" x="225.2" y="91.8" width="15.6" height="6" rx="1.5"/><rect class="f-fg" x="247.7" y="91.8" width="15.6" height="6" rx="1.5"/><rect class="f-fg" x="225.2" y="80.8" width="38" height="6" rx="1.5"/><rect class="f-fg" x="225.2" y="69.8" width="38" height="6" rx="1.5"/><text class="t-fg" x="244.2" y="117.8" text-anchor="middle" font-size="14" font-weight="700">巽 風</text><text class="t-mu" x="244.2" y="130.8" text-anchor="middle" font-size="10">（5）</text></g><g><rect class="f-fg" x="256" y="166" width="15.6" height="6" rx="1.5"/><rect class="f-fg" x="278.4" y="166" width="15.6" height="6" rx="1.5"/><rect class="f-fg" x="256" y="155" width="38" height="6" rx="1.5"/><rect class="f-fg" x="256" y="144" width="15.6" height="6" rx="1.5"/><rect class="f-fg" x="278.4" y="144" width="15.6" height="6" rx="1.5"/><text class="t-fg" x="275" y="192" text-anchor="middle" font-size="14" font-weight="700">坎 水</text><text class="t-mu" x="275" y="205" text-anchor="middle" font-size="10">（6）</text></g><g><rect class="f-fg" x="225.2" y="240.2" width="15.6" height="6" rx="1.5"/><rect class="f-fg" x="247.7" y="240.2" width="15.6" height="6" rx="1.5"/><rect class="f-fg" x="225.2" y="229.2" width="15.6" height="6" rx="1.5"/><rect class="f-fg" x="247.7" y="229.2" width="15.6" height="6" rx="1.5"/><rect class="f-fg" x="225.2" y="218.2" width="38" height="6" rx="1.5"/><text class="t-fg" x="244.2" y="266.2" text-anchor="middle" font-size="14" font-weight="700">艮 山</text><text class="t-mu" x="244.2" y="279.2" text-anchor="middle" font-size="10">（7）</text></g><g><rect class="f-fg" x="151" y="271" width="15.6" height="6" rx="1.5"/><rect class="f-fg" x="173.4" y="271" width="15.6" height="6" rx="1.5"/><rect class="f-fg" x="151" y="260" width="15.6" height="6" rx="1.5"/><rect class="f-fg" x="173.4" y="260" width="15.6" height="6" rx="1.5"/><rect class="f-fg" x="151" y="249" width="15.6" height="6" rx="1.5"/><rect class="f-fg" x="173.4" y="249" width="15.6" height="6" rx="1.5"/><text class="t-fg" x="170" y="297" text-anchor="middle" font-size="14" font-weight="700">坤 地</text><text class="t-mu" x="170" y="310" text-anchor="middle" font-size="10">（8）</text></g><g><rect class="f-fg" x="76.8" y="240.2" width="38" height="6" rx="1.5"/><rect class="f-fg" x="76.8" y="229.2" width="15.6" height="6" rx="1.5"/><rect class="f-fg" x="99.2" y="229.2" width="15.6" height="6" rx="1.5"/><rect class="f-fg" x="76.8" y="218.2" width="15.6" height="6" rx="1.5"/><rect class="f-fg" x="99.2" y="218.2" width="15.6" height="6" rx="1.5"/><text class="t-fg" x="95.8" y="266.2" text-anchor="middle" font-size="14" font-weight="700">震 雷</text><text class="t-mu" x="95.8" y="279.2" text-anchor="middle" font-size="10">（4）</text></g><g><rect class="f-fg" x="46" y="166" width="38" height="6" rx="1.5"/><rect class="f-fg" x="46" y="155" width="15.6" height="6" rx="1.5"/><rect class="f-fg" x="68.4" y="155" width="15.6" height="6" rx="1.5"/><rect class="f-fg" x="46" y="144" width="38" height="6" rx="1.5"/><text class="t-fg" x="65" y="192" text-anchor="middle" font-size="14" font-weight="700">離 火</text><text class="t-mu" x="65" y="205" text-anchor="middle" font-size="10">（3）</text></g><g><rect class="f-fg" x="76.8" y="91.8" width="38" height="6" rx="1.5"/><rect class="f-fg" x="76.8" y="80.8" width="38" height="6" rx="1.5"/><rect class="f-fg" x="76.8" y="69.8" width="15.6" height="6" rx="1.5"/><rect class="f-fg" x="99.2" y="69.8" width="15.6" height="6" rx="1.5"/><text class="t-fg" x="95.8" y="117.8" text-anchor="middle" font-size="14" font-weight="700">兌 澤</text><text class="t-mu" x="95.8" y="130.8" text-anchor="middle" font-size="10">（2）</text></g></svg><figcaption>八卦的先天排列（傳統地圖上南方在上）：乾在上、坤在下。三條線由下往上讀，實線是陽，斷線是陰。</figcaption></figure><figure class="fig"><svg viewBox="0 0 340 254" role="img" aria-label="八種自然象圖"><rect class="f-s2" x="3.5" y="10" width="78" height="114" rx="12"/><g transform="translate(42.5 50)"><circle class="f-wm" cx="0" cy="0" r="12"/><path class="s-wm" stroke-width="3" stroke-linecap="round" d="M18 0 L26 0"/><path class="s-wm" stroke-width="3" stroke-linecap="round" d="M12.7 12.7 L18.4 18.4"/><path class="s-wm" stroke-width="3" stroke-linecap="round" d="M0 18 L0 26"/><path class="s-wm" stroke-width="3" stroke-linecap="round" d="M-12.7 12.7 L-18.4 18.4"/><path class="s-wm" stroke-width="3" stroke-linecap="round" d="M-18 0 L-26 0"/><path class="s-wm" stroke-width="3" stroke-linecap="round" d="M-12.7 -12.7 L-18.4 -18.4"/><path class="s-wm" stroke-width="3" stroke-linecap="round" d="M0 -18 L0 -26"/><path class="s-wm" stroke-width="3" stroke-linecap="round" d="M12.7 -12.7 L18.4 -18.4"/></g><text class="t-fg" x="42.5" y="100" text-anchor="middle" font-size="15" font-weight="700">乾 天</text><text class="t-mu" x="42.5" y="116" text-anchor="middle" font-size="11">剛健</text><rect class="f-s2" x="88.5" y="10" width="78" height="114" rx="12"/><g transform="translate(127.5 50)"><ellipse class="f-water" fill-opacity=".35" cx="0" cy="10" rx="28" ry="12"/><path class="s-water" fill="none" stroke-width="2" stroke-linecap="round" d="M-16 8 q5 -4 10 0 t10 0 M-6 15 q5 -4 10 0 t10 0"/><path class="s-bb" fill="none" stroke-width="2.4" stroke-linecap="round" d="M-18 4 L-20 -18 M-10 4 L-9 -14"/><ellipse class="f-br" cx="-20" cy="-20" rx="3" ry="6"/><ellipse class="f-br" cx="-9" cy="-16" rx="3" ry="6"/></g><text class="t-fg" x="127.5" y="100" text-anchor="middle" font-size="15" font-weight="700">兌 澤</text><text class="t-mu" x="127.5" y="116" text-anchor="middle" font-size="11">喜悅</text><rect class="f-s2" x="173.5" y="10" width="78" height="114" rx="12"/><g transform="translate(212.5 50)"><path class="f-pl" d="M0 -27 C 9 -13, 22 -6, 15 10 C 11 21, -11 21, -15 10 C -19 0, -7 -6, 0 -27 Z"/><path class="f-wm" d="M0 -6 C 5 2, 9 6, 6 13 C 3 18, -4 18, -6 13 C -9 7, -3 4, 0 -6 Z"/></g><text class="t-fg" x="212.5" y="100" text-anchor="middle" font-size="15" font-weight="700">離 火</text><text class="t-mu" x="212.5" y="116" text-anchor="middle" font-size="11">光明</text><rect class="f-s2" x="258.5" y="10" width="78" height="114" rx="12"/><g transform="translate(297.5 50)"><path class="f-mu" d="M-24 -4 a10 10 0 0 1 8 -16 a13 13 0 0 1 24 -3 a10 10 0 0 1 17 9 a8 8 0 0 1 -2 10 Z"/><polygon class="f-wm" points="3,0 -7,14 0,14 -5,28 11,8 3,8 9,0"/></g><text class="t-fg" x="297.5" y="100" text-anchor="middle" font-size="15" font-weight="700">震 雷</text><text class="t-mu" x="297.5" y="116" text-anchor="middle" font-size="11">震動</text><rect class="f-s2" x="3.5" y="132" width="78" height="114" rx="12"/><g transform="translate(42.5 172)"><path class="s-mu" fill="none" stroke-width="3" stroke-linecap="round" d="M-26 -12 H6 a7 7 0 1 0 -7 -7 M-26 0 H18 a7 7 0 1 1 -7 7 M-26 12 H0"/></g><text class="t-fg" x="42.5" y="222" text-anchor="middle" font-size="15" font-weight="700">巽 風</text><text class="t-mu" x="42.5" y="238" text-anchor="middle" font-size="11">滲透</text><rect class="f-s2" x="88.5" y="132" width="78" height="114" rx="12"/><g transform="translate(127.5 172)"><path class="s-water" fill="none" stroke-width="3" stroke-linecap="round" d="M-27 -12 q6.7 -9 13.5 0 t13.5 0 t13.5 0 M-27 2 q6.7 -9 13.5 0 t13.5 0 t13.5 0 M-27 16 q6.7 -9 13.5 0 t13.5 0 t13.5 0"/></g><text class="t-fg" x="127.5" y="222" text-anchor="middle" font-size="15" font-weight="700">坎 水</text><text class="t-mu" x="127.5" y="238" text-anchor="middle" font-size="11">險陷</text><rect class="f-s2" x="173.5" y="132" width="78" height="114" rx="12"/><g transform="translate(212.5 172)"><polygon class="f-mu" points="-30,20 -8,-18 6,6 14,-8 30,20"/><polygon class="f-bg" points="-8,-18 -15,-5 -9,-9 -4,-4"/><polygon class="f-bg" points="14,-8 9,0 14,-3 18,1"/></g><text class="t-fg" x="212.5" y="222" text-anchor="middle" font-size="15" font-weight="700">艮 山</text><text class="t-mu" x="212.5" y="238" text-anchor="middle" font-size="11">靜止</text><rect class="f-s2" x="258.5" y="132" width="78" height="114" rx="12"/><g transform="translate(297.5 172)"><rect class="f-br" fill-opacity=".75" x="-28" y="4" width="56" height="18" rx="5"/><path class="s-bg" fill="none" stroke-width="1.6" stroke-linecap="round" d="M-20 12 H20 M-14 18 H14"/><path class="s-bb" fill="none" stroke-width="2.4" stroke-linecap="round" d="M0 4 L0 -8"/><path class="f-bb" d="M0 -8 C -12 -10 -15 -20 -5 -23 C -2 -15 0 -12 0 -8Z"/><path class="f-bb" d="M0 -8 C 12 -10 15 -20 5 -23 C 2 -15 0 -12 0 -8Z"/></g><text class="t-fg" x="297.5" y="222" text-anchor="middle" font-size="15" font-weight="700">坤 地</text><text class="t-mu" x="297.5" y="238" text-anchor="middle" font-size="11">柔順</text></svg><figcaption>八卦各自對應一種自然景象與性質：天、澤、火、雷、風、水、山、地。讀卦時，先從這些畫面去體會。</figcaption></figure>
+  </section>
+  <section>
+    <h3>一個結果怎麼讀</h3>
+    <div class="cols">
+      <div class="mini-card"><b>本卦</b><p>事情現在的狀態與起點。</p></div>
+      <div class="mini-card"><b>互卦</b><p>從本卦中間四爻取出，代表過程裡暗藏的變化。</p></div>
+      <div class="mini-card"><b>變卦</b><p>動爻改變之後的卦，代表後來的結果。</p></div>
+    </div>
+    <p><b>動爻</b>是變化發生的位置，從下往上數，共有六個位置：初爻是起頭，二爻是漸入軌道，三爻是轉折，四爻接近定案，五爻最顯眼，上爻已到尾聲。</p>
+    <figure class="fig"><svg viewBox="0 0 340 240" role="img" aria-label="卦的六爻結構圖"><rect class="f-fg" x="120" y="168" width="96" height="12" rx="1.5"/><rect class="f-pl" x="120" y="140" width="96" height="12" rx="1.5"/><rect class="f-fg" x="120" y="112" width="39.4" height="12" rx="1.5"/><rect class="f-fg" x="176.6" y="112" width="39.4" height="12" rx="1.5"/><rect class="f-fg" x="120" y="84" width="96" height="12" rx="1.5"/><rect class="f-fg" x="120" y="56" width="39.4" height="12" rx="1.5"/><rect class="f-fg" x="176.6" y="56" width="39.4" height="12" rx="1.5"/><rect class="f-fg" x="120" y="28" width="39.4" height="12" rx="1.5"/><rect class="f-fg" x="176.6" y="28" width="39.4" height="12" rx="1.5"/><text class="t-fg" x="230" y="179" font-size="14" >初爻</text><text class="t-pl" x="230" y="151" font-size="14" font-weight="700">二爻（動爻）</text><text class="t-fg" x="230" y="123" font-size="14" >三爻</text><text class="t-fg" x="230" y="95" font-size="14" >四爻</text><text class="t-fg" x="230" y="67" font-size="14" >五爻</text><text class="t-fg" x="230" y="39" font-size="14" >上爻</text><path class="s-mu" fill="none" stroke-width="2" d="M112 28 H106 V96 H112 M112 112 H106 V180 H112"/><text class="t-fg" x="14" y="56" font-size="15" font-weight="700">上卦</text><text class="t-mu" x="14" y="74" font-size="11">外卦・震</text><text class="t-fg" x="14" y="140" font-size="15" font-weight="700">下卦</text><text class="t-mu" x="14" y="158" font-size="11">內卦・兌</text><rect class="f-fg" x="20" y="214" width="40" height="10" rx="1.5"/><text class="t-fg" x="68" y="224" font-size="12">陽爻</text><rect class="f-fg" x="120" y="214" width="16" height="10" rx="1.5"/><rect class="f-fg" x="144" y="214" width="16" height="10" rx="1.5"/><text class="t-fg" x="168" y="224" font-size="12">陰爻</text><rect class="f-pl" x="230" y="214" width="40" height="10" rx="1.5"/><text class="t-fg" x="278" y="224" font-size="12">動爻</text></svg><figcaption>一個卦由六爻組成，由下往上數。下面三爻是下卦，上面三爻是上卦。實線是陽爻，斷線是陰爻，紅色是動爻。</figcaption></figure><figure class="fig"><svg viewBox="0 0 340 190" role="img" aria-label="本卦、互卦、變卦的變化圖"><g><rect class="f-fg" x="28" y="125" width="64" height="9" rx="1.5"/><rect class="f-pl" x="28" y="108" width="64" height="9" rx="1.5"/><rect class="f-fg" x="28" y="91" width="26.2" height="9" rx="1.5"/><rect class="f-fg" x="65.8" y="91" width="26.2" height="9" rx="1.5"/><rect class="f-fg" x="28" y="74" width="64" height="9" rx="1.5"/><rect class="f-fg" x="28" y="57" width="26.2" height="9" rx="1.5"/><rect class="f-fg" x="65.8" y="57" width="26.2" height="9" rx="1.5"/><rect class="f-fg" x="28" y="40" width="26.2" height="9" rx="1.5"/><rect class="f-fg" x="65.8" y="40" width="26.2" height="9" rx="1.5"/><text class="t-mu" x="60" y="24" text-anchor="middle" font-size="13">本卦</text><text class="t-fg" x="60" y="152" text-anchor="middle" font-size="16" font-weight="700">雷澤歸妹</text><text class="t-mu" x="60" y="171" text-anchor="middle" font-size="11">現況</text></g><path class="s-pl" fill="none" stroke-width="2" stroke-linecap="round" d="M104 96 L136 96 M129 90 L136 96 L129 102"/><g><rect class="f-fg" x="138" y="125" width="64" height="9" rx="1.5"/><rect class="f-fg" x="138" y="108" width="26.2" height="9" rx="1.5"/><rect class="f-fg" x="175.8" y="108" width="26.2" height="9" rx="1.5"/><rect class="f-fg" x="138" y="91" width="64" height="9" rx="1.5"/><rect class="f-fg" x="138" y="74" width="26.2" height="9" rx="1.5"/><rect class="f-fg" x="175.8" y="74" width="26.2" height="9" rx="1.5"/><rect class="f-fg" x="138" y="57" width="64" height="9" rx="1.5"/><rect class="f-fg" x="138" y="40" width="26.2" height="9" rx="1.5"/><rect class="f-fg" x="175.8" y="40" width="26.2" height="9" rx="1.5"/><text class="t-mu" x="170" y="24" text-anchor="middle" font-size="13">互卦</text><text class="t-fg" x="170" y="152" text-anchor="middle" font-size="16" font-weight="700">水火既濟</text><text class="t-mu" x="170" y="171" text-anchor="middle" font-size="11">過程</text></g><path class="s-pl" fill="none" stroke-width="2" stroke-linecap="round" d="M214 96 L246 96 M239 90 L246 96 L239 102"/><g><rect class="f-fg" x="248" y="125" width="64" height="9" rx="1.5"/><rect class="f-fg" x="248" y="108" width="26.2" height="9" rx="1.5"/><rect class="f-fg" x="285.8" y="108" width="26.2" height="9" rx="1.5"/><rect class="f-fg" x="248" y="91" width="26.2" height="9" rx="1.5"/><rect class="f-fg" x="285.8" y="91" width="26.2" height="9" rx="1.5"/><rect class="f-fg" x="248" y="74" width="64" height="9" rx="1.5"/><rect class="f-fg" x="248" y="57" width="26.2" height="9" rx="1.5"/><rect class="f-fg" x="285.8" y="57" width="26.2" height="9" rx="1.5"/><rect class="f-fg" x="248" y="40" width="26.2" height="9" rx="1.5"/><rect class="f-fg" x="285.8" y="40" width="26.2" height="9" rx="1.5"/><text class="t-mu" x="280" y="24" text-anchor="middle" font-size="13">變卦</text><text class="t-fg" x="280" y="152" text-anchor="middle" font-size="16" font-weight="700">震為雷</text><text class="t-mu" x="280" y="171" text-anchor="middle" font-size="11">結果</text></g></svg><figcaption>以雷澤歸妹為例：第 2 爻（紅色）是動爻。取中間四爻得互卦，動爻一變得變卦。</figcaption></figure>
+  </section>
+  <section>
+    <h3>怎麼問比較好</h3>
+    <ul class="plain">
+      <li>一次問一件事，問題寫具體。「這份工作該不該換」比「我的運勢如何」好讀得多。</li>
+      <li>有真正想不透的事再問。同一件事不要反覆重起，結果不同時反而更混亂。</li>
+      <li>換一個問題，就會得到另一個卦。想從不同角度問同一件事，請把問題改寫後重新起卦。</li>
+      <li>把結果當成整理思緒的參考，最後的決定仍然在你。</li>
+    </ul>
+    <figure class="fig"><svg viewBox="0 0 340 166" role="img" aria-label="好問題與難讀問題的對照"><g><rect class="f-s2 s-line" stroke-width="2" x="14" y="16" width="148" height="62" rx="14"/><polygon class="f-s2" points="44,78 58,78 48,92"/><text class="t-fg" x="88" y="52" text-anchor="middle" font-size="14" font-weight="700">我的運勢如何？</text>
+  <circle class="f-mu" cx="88" cy="118" r="13"/><path class="s-bg" fill="none" stroke-width="3" stroke-linecap="round" d="M82 112 l12 12 M94 112 l-12 12"/>
+  <text class="t-mu" x="88" y="152" text-anchor="middle" font-size="11.5">範圍太大，不好對應</text></g><g><rect class="f-s2 s-bb" stroke-width="2" x="178" y="16" width="148" height="62" rx="14"/><polygon class="f-s2" points="208,78 222,78 212,92"/><text class="t-fg" x="252" y="52" text-anchor="middle" font-size="14" font-weight="700">這份工作該不該換？</text>
+  <circle class="f-bb" cx="252" cy="118" r="13"/><path class="s-bg" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M245 118 l5 5 l9 -11"/>
+  <text class="t-mu" x="252" y="152" text-anchor="middle" font-size="11.5">一件事，寫得具體</text></g></svg><figcaption>問題愈具體，卦愈好讀。一次問一件事，並寫出情境與時間。</figcaption></figure>
+  </section>
+  <section>
+    <h3>名詞小辭典</h3>
+    <div>
+      <details><summary>爻</summary><p>卦中的一條線。實線是陽爻，斷線是陰爻。一個卦由六爻組成，從下往上數。</p></details>
+      <details><summary>上卦、下卦</summary><p>六爻分成上下兩組，各三爻。下面三爻是下卦（內卦），上面三爻是上卦（外卦）。</p></details>
+      <details><summary>五行</summary><p>木、火、土、金、水。每個卦都歸屬一種五行：乾兌屬金，離屬火，震巽屬木，坎屬水，艮坤屬土。</p></details>
+      <details><summary>閏月</summary><p>農曆有些年份多一個閏月。本頁直接使用該月的月份數字，不另外調整，不同流派的做法可能不同。</p></details>
+    </div>
+  </section>
+    <p class="note">本頁採教學用的簡化梅花易數：只做卦象、體用與五行的基本推演，沒有包含外應（起卦時看到的景物）、卦辭爻辭與應期等傳統內容。解讀供文化與語文學習參考，不是占卜結論，也不能代替醫療、法律或投資上的專業意見。</p>
+  </div>
+  <div class="navrow"><a class="btn ghost" href="#method">計算方法</a><button type="button" class="btn ghost" data-home>回首頁</button><a class="btn" href="#cast">開始起卦</a></div>
+</section>
+
+</div>
+
+<script>
+(function(){
+'use strict';
+var $=function(s){return document.querySelector(s)};
+var BR=['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥'];
+var MON=['正','二','三','四','五','六','七','八','九','十','冬','臘'];
+var DAY=['初一','初二','初三','初四','初五','初六','初七','初八','初九','初十','十一','十二','十三','十四','十五','十六','十七','十八','十九','二十','廿一','廿二','廿三','廿四','廿五','廿六','廿七','廿八','廿九','三十'];
+var TRI=[null,
+ {n:'乾',x:'天',e:'金',l:[1,1,1],t:'剛健、主動、領導'},
+ {n:'兌',x:'澤',e:'金',l:[1,1,0],t:'喜悅、溝通、口舌'},
+ {n:'離',x:'火',e:'火',l:[1,0,1],t:'光明、依附、文書'},
+ {n:'震',x:'雷',e:'木',l:[1,0,0],t:'震動、起步、突發'},
+ {n:'巽',x:'風',e:'木',l:[0,1,1],t:'滲透、順從、反覆'},
+ {n:'坎',x:'水',e:'水',l:[0,1,0],t:'險陷、流動、深藏'},
+ {n:'艮',x:'山',e:'土',l:[0,0,1],t:'靜止、阻止、穩固'},
+ {n:'坤',x:'地',e:'土',l:[0,0,0],t:'柔順、承載、包容'}];
+/* rows: upper trigram 1..8, columns: lower trigram 1..8 (乾兌離震巽坎艮坤) */
+var NM=[
+ ['乾為天','天澤履','天火同人','天雷无妄','天風姤','天水訟','天山遯','天地否'],
+ ['澤天夬','兌為澤','澤火革','澤雷隨','澤風大過','澤水困','澤山咸','澤地萃'],
+ ['火天大有','火澤睽','離為火','火雷噬嗑','火風鼎','火水未濟','火山旅','火地晉'],
+ ['雷天大壯','雷澤歸妹','雷火豐','震為雷','雷風恆','雷水解','雷山小過','雷地豫'],
+ ['風天小畜','風澤中孚','風火家人','風雷益','巽為風','風水渙','風山漸','風地觀'],
+ ['水天需','水澤節','水火既濟','水雷屯','水風井','坎為水','水山蹇','水地比'],
+ ['山天大畜','山澤損','山火賁','山雷頤','山風蠱','山水蒙','艮為山','山地剝'],
+ ['地天泰','地澤臨','地火明夷','地雷復','地風升','地水師','地山謙','坤為地']];
+var KW={'乾為天':'剛健進取','坤為地':'柔順承載','水雷屯':'起步艱難','山水蒙':'啟蒙求教','水天需':'等待時機','天水訟':'爭執糾紛','地水師':'統眾行動','水地比':'親近輔佐','風天小畜':'小有積蓄','天澤履':'謹慎前行','地天泰':'通達順暢','天地否':'閉塞不通','天火同人':'同心協力','火天大有':'豐收盛大','地山謙':'謙遜得益','雷地豫':'安樂預備','澤雷隨':'順隨時勢','山風蠱':'整治積弊','地澤臨':'臨近進展','風地觀':'觀察審視','火雷噬嗑':'排除障礙','山火賁':'文飾修飾','山地剝':'剝落衰退','地雷復':'回復轉機','天雷无妄':'不妄動守真','山天大畜':'大量蓄積','山雷頤':'頤養自養','澤風大過':'負擔過重','坎為水':'重重險陷','離為火':'光明依附','澤山咸':'感應相通','雷風恆':'持之以恆','天山遯':'退避保身','雷天大壯':'強盛須節制','火地晉':'晉升前進','地火明夷':'光明受抑','風火家人':'家庭內務','火澤睽':'彼此乖違','水山蹇':'行路艱難','雷水解':'解除困局','山澤損':'減損有得','風雷益':'增益受惠','澤天夬':'決斷果決','天風姤':'不期而遇','澤地萃':'聚集匯合','地風升':'逐步上升','澤水困':'困窘受限','水風井':'養人不竭','澤火革':'變革更新','火風鼎':'鼎新穩固','震為雷':'震動警醒','艮為山':'止而不動','風山漸':'循序漸進','雷澤歸妹':'名分未正','雷火豐':'豐盛盛極','火山旅':'外出作客','巽為風':'順入滲透','兌為澤':'喜悅交流','風水渙':'離散化解','水澤節':'節制有度','風澤中孚':'誠信相感','雷山小過':'小事可為','水火既濟':'已成防衰','火水未濟':'未成待進'};
+var MV=['','初爻，事情剛開頭，根基還沒打穩','二爻，事情漸入軌道，需要穩穩累積','三爻，內外交界，容易遇到轉折或抉擇','四爻，進入外在局面，離定案不遠','五爻，位置最顯眼，成敗較為明朗','上爻，已到尾聲，局面將要轉換'];
+var SHENG={'木':'火','火':'土','土':'金','金':'水','水':'木'};
+var KE={'木':'土','土':'水','水':'火','火':'金','金':'木'};
+var KEY='meihua-v2';
+
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function md(n,k){var r=n%k;return r===0?k:r}
+function pad(n){return n<10?'0'+n:''+n}
+function hourBranch(h){return Math.floor((h+1)/2)%12+1}
+var LT="16d28075200ea50164a5064b00a9b015564056a00b59017522075201b2560b2500a4b014ab502ad0056b00b6930da901d9270e9200d2501a4d60a56002b6015b5406d400ea901e9220e9200d266052b00a57012b650b5a006d400ec9307490169370a930052b00a5b60aad0056a01b5540ba400b4901a9320a950152d7053600aad015aa50db200da401d4930d4a00a9580a970055600ab560ad5006d200ea540ea50064a00c9730a9b0155a7056a00b690175250b5200b250164b40a4b014ab802ad0056d00b6960da900d9201d2540d2501a4da0a56002b6005b5706d500ea901e9250e9200d2600a5630a57014d68035a006d500ec950749006930152b4052b00a5b0155a2056a01b5570ba400b4901a9350a950052d00a6d40ab5015aa905d200da501d4a60e4a00c950152e4055600ab5015b2206d200ea560f250064a00c97504ab0055b00ad630b6901752b0b5200b2501a4b60a4b004ab0055b505ad00b6a01b5220d9201d2570d2500a55014ad504b6005b500daa30ec901e9280e9200d2600a5660a57004d6006d5407550074900e93306930152b7052b00a5b0155a5056a00b650174a40b4901a9580a950052d00aad60ab5005aa00ba540da500d4a01c9530c960194e7055600ab5015b2506d200ea500e4a4068b00c97804ab0055b00ad660b6a007520172540b4500a8b0149b204ab0";
+function gparts(date,tz){
+  /* 台灣沒有夏令時間，固定 UTC+8，不依賴瀏覽器的時區功能 */
+  var t=new Date(date.getTime()+8*3600*1000);
+  return {y:t.getUTCFullYear(),mo:t.getUTCMonth()+1,d:t.getUTCDate(),h:t.getUTCHours(),mi:t.getUTCMinutes()};
+}
+function lunar(date,tz){
+  var g=gparts(date,tz); if(!g)return null;
+  var off=Math.round((Date.UTC(g.y,g.mo-1,g.d)-Date.UTC(1900,0,31))/864e5);
+  if(off<0)return null;
+  for(var i=0;i<201;i++){
+    var n=parseInt(LT.substr(i*5,5),16), leapM=n&15, bits=n>>4, cnt=leapM?13:12, tot=0, k;
+    for(k=0;k<cnt;k++)tot+=((bits>>k)&1)?30:29;
+    if(off>=tot){off-=tot;continue}
+    for(k=0;k<cnt;k++){
+      var ml=((bits>>k)&1)?30:29;
+      if(off<ml){
+        var num,leap=false;
+        if(!leapM||k<leapM)num=k+1;else if(k===leapM){num=leapM;leap=true}else num=k;
+        var ry=1900+i;
+        return {ry:ry,m:num,d:off+1,h:g.h,leap:leap,yb:(((ry-4)%12)+12)%12+1};
+      }
+      off-=ml;
+    }
+  }
+  return null;
+}
+function clock(date,tz){
+  var g=gparts(date,tz);
+  return g?g.y+"/"+pad(g.mo)+"/"+pad(g.d)+" "+pad(g.h)+":"+pad(g.mi):date.toString();
+}
+/* 問題碼：把問題文字換成三個 0 到 839 的數字（840 同時是 8 與 6 的倍數，餘數分布平均） */
+function qcodes(q){
+  var t=String(q||'').replace(/\s+/g,'');
+  return [0x811c9dc5,0x9e3779b9,0x85ebca6b].map(function(seed){
+    var h=seed>>>0;
+    for(var i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)>>>0}
+    h^=h>>>15;h=Math.imul(h,0x2c1b3c6d)>>>0;h^=h>>>12;h=Math.imul(h,0x297a2d39)>>>0;h^=h>>>15;
+    return (h>>>0)%840;
+  });
+}
+function timeCast(date,tz,Q){
+  var L=lunar(date,tz); if(!L)return null;
+  Q=Q||[0,0,0];
+  var hb=hourBranch(L.h), a=L.yb+L.m+L.d, b=a+hb;
+  return {upper:md(a+Q[0],8),lower:md(b+Q[1],8),moving:md(b+Q[2],6),
+    info:{ry:L.ry,clock:clock(date,tz),lunar:(L.leap?'閏':'')+MON[L.m-1]+'月'+DAY[L.d-1],yb:L.yb,m:L.m,d:L.d,hb:hb,a:a,b:b,q:Q}};
+}
+function triIdx(a){for(var i=1;i<=8;i++){var l=TRI[i].l;if(l[0]===a[0]&&l[1]===a[1]&&l[2]===a[2])return i}return 1}
+function build(c){
+  var lines=TRI[c.lower].l.concat(TRI[c.upper].l);
+  var ch=lines.slice(); ch[c.moving-1]=ch[c.moving-1]?0:1;
+  var hl=triIdx([lines[1],lines[2],lines[3]]), hu=triIdx([lines[2],lines[3],lines[4]]);
+  var cl=triIdx(ch.slice(0,3)), cu=triIdx(ch.slice(3));
+  return {lines:lines,ch:ch,hu:hu,hl:hl,cu:cu,cl:cl,
+    ben:NM[c.upper-1][c.lower-1],hu_:NM[hu-1][hl-1],bian:NM[cu-1][cl-1]};
+}
+function rel(ti,o){
+  if(ti===o)return {k:'比和',s:1,c:'good',t:'雙方同類，彼此相安，局面平穩。'};
+  if(SHENG[o]===ti)return {k:'用生體',s:2,c:'good',t:'外在力量在幫你，容易得到支持。'};
+  if(SHENG[ti]===o)return {k:'體生用',s:-1,c:'mid',t:'你付出得多，容易耗損，要留意體力與資源。'};
+  if(KE[ti]===o)return {k:'體剋用',s:1,c:'mid',t:'你能掌握局面，但需要花力氣去推動。'};
+  return {k:'用剋體',s:-2,c:'bad',t:'外在壓力較大，阻力明顯，宜放慢並做好準備。'};
+}
+function hexHTML(lines,mv,mini){
+  var h='<div class="hex'+(mini?' mini':'')+'" aria-hidden="true">';
+  for(var i=5;i>=0;i--){
+    var on=(mv&&mv===i+1);
+    h+='<div class="ln '+(lines[i]?'yang':'yin')+(on?' mv':'')+'">'+(lines[i]?'<i></i>':'<i></i><i></i>')+'</div>';
+  }
+  return h+'</div>';
+}
+var LEVELS=[
+ ['先守後攻','壓力與耗損都偏大。先保存實力，把手上的資源顧好，等條件改善再行動。'],
+ ['阻力偏多，分段進行','外在條件對你不太友善。把目標縮小、切成幾段，一段一段完成，會比硬衝穩當。'],
+ ['略有阻力，放慢腳步','整體不算順，但也沒到走不通。放慢節奏、多做準備，遇到卡關時先停下來檢查。'],
+ ['平穩，多看多等','好壞參半，沒有明顯的推力或阻力。先蒐集資訊，不必急著下決定。'],
+ ['可行，需要用力','方向大致是通的，不過要自己多付出一些，不會憑空順利。'],
+ ['偏順，穩步前進','助力多過阻力，可以往前推進。保持節奏，細節仍要顧好。'],
+ ['順勢而為','現況、過程與結果都對你有利。把握時機積極行動，但別因為順利就省略準備。']
+];
+var CUTS=[-3,-1,0.5,1.5,2.5,4];
+function levelOf(t){var i=0;while(i<CUTS.length&&t>=CUTS[i])i++;return i}
+var STAGE={'用生體':'得助','比和':'相安','體剋用':'可掌握','體生用':'耗力','用剋體':'受壓'};
+function midStage(avg){
+  if(avg>=1.75)return {k:'得助',c:'good',s:avg};
+  if(avg>=0.5)return {k:'相安',c:'good',s:avg};
+  if(avg>=-0.5)return {k:'互有消長',c:'mid',s:avg};
+  if(avg>=-1.5)return {k:'耗力',c:'mid',s:avg};
+  return {k:'受壓',c:'bad',s:avg};
+}
+var MVADV=['','動爻在初爻：事情剛起步，先把基礎和資訊備齊，不要急著定案。','動爻在二爻：已經漸入軌道，穩穩累積比求快更重要。','動爻在三爻：正處在轉折點，容易面臨抉擇，重大決定前先找人商量。','動爻在四爻：離定案不遠，留意外在局勢的變化，並保留退路。','動爻在五爻：位置最顯眼、成敗較明朗，適合把握時機做決定。','動爻在上爻：已經走到尾聲，與其硬撐，不如思考怎麼收尾與下一步。'];
+function analyze(c){
+  var B=build(c), low=c.moving<=3;
+  var tiN=low?c.upper:c.lower, yoN=low?c.lower:c.upper;
+  var ti=TRI[tiN], yo=TRI[yoN];
+  var r1=rel(ti.e,yo.e);
+  var huA=rel(ti.e,TRI[B.hu].e), huB=rel(ti.e,TRI[B.hl].e);
+  var cyN=low?B.cl:B.cu, r3=rel(ti.e,TRI[cyN].e);
+  var mid=(huA.s+huB.s)/2, st2=midStage(mid);
+  var total=r1.s+mid+1.5*r3.s, lv=levelOf(total);
+  var notes=[];
+  var dlt=r3.s-r1.s;
+  notes.push(dlt>0?'走勢：愈走愈順，後段比前段容易。':(dlt<0?'走勢：前段較順，後段阻力增加，要提早準備。':'走勢：前後差異不大，節奏平穩。'));
+  var lo=Math.min(r1.s,r3.s),hi=Math.max(r1.s,r3.s);
+  if(mid<lo-0.4)notes.push('過程中有一段特別辛苦，是整件事的考驗，'+(r3.s>mid?'撐過去之後會比較輕鬆。':'事前要先備好體力與資源。'));
+  else if(mid>hi+0.4)notes.push('過程中會出現額外的助力，可以主動向身邊的人開口。');
+  notes.push(MVADV[c.moving]);
+  var k1=KW[B.ben],k3=KW[B.bian];
+  if(k1&&k3&&k1!==k3)notes.push('卦的主題從「'+k1+'」走向「'+k3+'」。');
+  return {B:B,low:low,ti:ti,yo:yo,tiN:tiN,yoN:yoN,r1:r1,huA:huA,huB:huB,cy:TRI[cyN],r3:r3,mid:mid,
+    stages:[{n:'現況',k:STAGE[r1.k],c:r1.c},{n:'過程',k:st2.k,c:st2.c},{n:'結果',k:STAGE[r3.k],c:r3.c}],
+    total:total,level:lv,v:LEVELS[lv],notes:notes};
+}
+function relTag(r){return '<span class="rel '+r.c+'">'+r.k+'</span>'}
+function guaCard(tag,name,lines,mv,desc){
+  return '<div class="gua"><span class="tag">'+tag+'</span><div class="hexwrap">'+hexHTML(lines,mv)+'</div><h3>'+name+'</h3><p class="kw">'+desc+'</p></div>';
+}
+function renderResult(rec,qi){
+  var c=rec.cast, A=analyze(c), B=A.B, q=rec.qs[qi]?rec.qs[qi].q:'';
+  var side=A.low?'下':'上', tside=A.low?'上':'下';
+  var html='';
+  html+='<div><p class="qline">'+(q?'「'+esc(q)+'」':'未寫問題')+'</p><p class="meta">'+esc(rec.when)+'</p></div>';
+  var pills=A.stages.map(function(x){return '<span class="rel '+x.c+'">'+x.n+'：'+x.k+'</span>'}).join('<span class="arr" aria-hidden="true">→</span>');
+  html+='<div class="verdict"><h3>'+A.v[0]+'</h3><p class="meta">《'+esc(B.ben)+'》轉為《'+esc(B.bian)+'》，動爻第 '+c.moving+' 爻</p><div class="stagerow">'+pills+'</div><p>'+A.v[1]+'</p>'+A.notes.map(function(t){return '<p>'+esc(t)+'</p>'}).join('')+'</div>';
+  html+='<div class="trio">'
+    +guaCard('本卦 · 現況',B.ben,B.lines,c.moving,'上'+TRI[c.upper].n+'（'+TRI[c.upper].x+'）下'+TRI[c.lower].n+'（'+TRI[c.lower].x+'）<br>'+(KW[B.ben]||''))
+    +guaCard('互卦 · 過程',B.hu_,TRI[B.hl].l.concat(TRI[B.hu].l),0,'上'+TRI[B.hu].n+'下'+TRI[B.hl].n+'<br>'+(KW[B.hu_]||''))
+    +guaCard('變卦 · 結果',B.bian,B.ch,0,'上'+TRI[B.cu].n+'下'+TRI[B.cl].n+'<br>'+(KW[B.bian]||''))
+    +'</div>';
+  html+='<div class="sect"><h3>動爻</h3><p>動爻在第 '+c.moving+' 爻（'+MV[c.moving]+'）。</p></div>';
+  html+='<div class="sect"><h3>體與用</h3><p>動爻落在'+side+'卦，所以'+side+'卦'+A.yo.n+'（'+A.yo.x+'，屬'+A.yo.e+'）是<b>用</b>，代表事情或對方；'+tside+'卦'+A.ti.n+'（'+A.ti.x+'，屬'+A.ti.e+'）是<b>體</b>，代表你自己。</p><p>'+relTag(A.r1)+' '+A.r1.t+'</p></div>';
+  html+='<div class="sect"><h3>現況：'+B.ben+'</h3><p>'+(KW[B.ben]?'這個卦的主題是「'+KW[B.ben]+'」。':'')+'上卦'+TRI[c.upper].n+'的性質是'+TRI[c.upper].t+'，下卦'+TRI[c.lower].n+'的性質是'+TRI[c.lower].t+'。事情目前的氣氛，可以從這兩種性質的搭配去體會。</p></div>';
+  html+='<div class="sect"><h3>過程：'+B.hu_+'</h3><p>互卦的上卦'+TRI[B.hu].n+'與你（體）的關係是 '+relTag(A.huA)+'，下卦'+TRI[B.hl].n+'與你的關係是 '+relTag(A.huB)+'。'+(KW[B.hu_]?'這段過程的主題是「'+KW[B.hu_]+'」。':'')+'</p></div>';
+  html+='<div class="sect"><h3>結果：'+B.bian+'</h3><p>變卦中，'+side+'側變成'+A.cy.n+'（'+A.cy.x+'，屬'+A.cy.e+'），和你的關係是 '+relTag(A.r3)+'。'+A.r3.t+(KW[B.bian]?'結果的主題是「'+KW[B.bian]+'」。':'')+'</p></div>';
+  html+='<p class="note">以上是依簡化的梅花易數規則整理的白話參考，用來幫你整理思緒，不是替你做決定。重要的事，請以實際情況和專業意見為準。</p>';
+  html+='<div class="actions"><button type="button" class="btn ghost small" id="copyBtn">複製結果文字</button><span class="hint" id="copyMsg"></span></div>';
+  $('#resultBody').className='';
+  $('#resultBody').innerHTML=html;
+  current={rec:rec,qi:qi};
+  $('#copyBtn').addEventListener('click',function(){copyText(plain(rec,qi,A))});
+}
+function plain(rec,qi,A){
+  var B=A.B,c=rec.cast;
+  return ['梅花易數',
+    '問題：'+(rec.qs[qi]?rec.qs[qi].q:''),
+    '時間：'+rec.when,
+    '本卦：'+B.ben+'（動爻第'+c.moving+'爻）',
+    '互卦：'+B.hu_,
+    '變卦：'+B.bian,
+    '體用：'+A.ti.n+'（體，'+A.ti.e+'）與'+A.yo.n+'（用，'+A.yo.e+'），'+A.r1.k,
+    '歷程：'+A.stages.map(function(x){return x.n+x.k}).join(' → '),
+    '整體：'+A.v[0]+'。'+A.v[1],
+    A.notes.join(''),
+    '（教學用簡化版，僅供參考）'].join('\n');
+}
+function copyText(t){
+  var done=function(){$('#copyMsg').textContent='已複製'};
+  var fallback=function(){
+    var old=document.querySelector('.copybox');if(old)old.remove();
+    var box=document.createElement('textarea');box.className='copybox';box.value=t;box.readOnly=true;
+    $('#copyMsg').textContent='請手動複製下方文字';
+    $('#copyMsg').parentNode.after(box);box.focus();box.select();
+  };
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,fallback)}else{fallback()}
+  }catch(e){fallback()}
+}
+
+/* state */
+var mode='time', current=null, hearts=[0,0,0], store=[], step=1, curView='home', opener=null, shownTime=null;
+var TZ='Asia/Taipei';
+var VIEWS=['home','cast','result','method','learn'];
+
+function okRec(r){
+  var c=r&&r.cast,ok=function(v,max){return typeof v==='number'&&v>=1&&v<=max&&Math.floor(v)===v};
+  return !!(c&&ok(c.upper,8)&&ok(c.lower,8)&&ok(c.moving,6)&&typeof r.when==='string'&&Array.isArray(r.qs)&&r.qs.length&&r.qs.every(function(x){return x&&typeof x.q==='string'}));
+}
+function load(){try{var s=localStorage.getItem(KEY);store=s?JSON.parse(s):[];store=Array.isArray(store)?store.filter(okRec):[]}catch(e){store=[]}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(store.slice(0,20)))}catch(e){}}
+function renderHist(){
+  var ul=$('#histList');
+  if(!store.length){ul.innerHTML='<li><span class="hint">還沒有紀錄。起一卦之後，問題與卦名會出現在這裡。</span></li>';$('#histClear').hidden=true;return}
+  $('#histClear').hidden=false;
+  ul.innerHTML=store.map(function(r,i){
+    var last=r.qs[r.qs.length-1]; var B=build(r.cast);
+    return '<li><button type="button" class="open" data-i="'+i+'"><strong>'+esc(last.q||'未寫問題')+(r.qs.length>1?'（共 '+r.qs.length+' 問）':'')+'</strong><span>'+esc(B.ben)+' → '+esc(B.bian)+' · '+esc(r.when)+'</span></button><button type="button" class="del" data-d="'+i+'" aria-label="刪除這筆紀錄">刪除</button></li>';
+  }).join('');
+}
+
+/* views */
+function resetWizard(){
+  step=1;$('#q').value='';$('#msg1').textContent='';$('#msg3').textContent='';setMode('time');
+  $('#n1').value='3';$('#n2').value='8';$('#n3').value='15';renderManual();
+  drawHearts();renderHeart();
+}
+function route(){
+  var h=(location.hash||'').replace('#','');
+  if(VIEWS.indexOf(h)<0)h='home';
+  if(h==='home')resetWizard();
+  if(h==='result'&&!current)h='home';
+  if(location.hash&&location.hash!=='#'+h){try{history.replaceState(null,'','#'+h)}catch(e){}}
+  if(h!==curView){
+    var side=function(v){return v==='method'||v==='learn'};
+    if(!side(h))opener=null;else if(!side(curView))opener=curView;
+    curView=h;
+  }
+  VIEWS.forEach(function(v){$('#v-'+v).hidden=(v!==h)});
+  if(h==='cast')showStep();
+  if(h==='method')renderExample();
+  if(h==='home')renderHist();
+  window.scrollTo(0,0);
+}
+function goto(v){if(location.hash==='#'+v)route();else location.hash=v}
+function showStep(){
+  for(var i=1;i<=3;i++)$('#step'+i).hidden=(i!==step);
+  $('#progText').textContent='第 '+step+' 步，共 3 步';
+  document.querySelectorAll('.dots i').forEach(function(d,k){d.className=(k<step)?'on':''});
+  if(step===3)renderStep3();
+}
+
+/* step 3 panels */
+function curQ(){return qcodes($('#q').value)}
+function tiles(base,Q){
+  var N=['第一個數（定上卦）','第二個數（定下卦）','第三個數（定動爻）'], out='';
+  for(var k=0;k<3;k++){
+    out+='<div class="fact"><small>'+N[k]+'</small><strong>'+(base[k]+Q[k])+'</strong></div>';
+  }
+  return out;
+}
+function renderTime(){
+  var now=new Date(), Q=curQ(), c=timeCast(now,TZ,Q);
+  if(!c){
+    shownTime=null;$('#facts').innerHTML='';$('#timeNums').innerHTML='';
+    $('#calc').textContent='這個瀏覽器無法換算時間，請回上一頁改用「心想隨機取數」或「自己填數字」。';
+    return;
+  }
+  shownTime=c;
+  var i=c.info;
+  $('#timeNums').textContent=[i.a+Q[0],i.b+Q[1],i.b+Q[2]].join('、');
+  $('#facts').innerHTML=
+    '<div class="fact"><small>台灣時間</small><strong>'+esc(i.clock)+'</strong></div>'
+   +'<div class="fact"><small>農曆</small><strong>'+esc(i.lunar)+'</strong></div>'
+   +'<div class="fact"><small>時辰</small><strong>'+BR[i.hb-1]+'時（'+i.hb+'）</strong></div>';
+  $('#calc').innerHTML='時間的數：年支（'+BR[i.yb-1]+'）<b>'+i.yb+'</b>＋月 <b>'+i.m+'</b>＋日 <b>'+i.d+'</b>＝<b>'+i.a+'</b>，加時辰 <b>'+i.hb+'</b>＝<b>'+i.b+'</b>。';
+}
+function drawHearts(){hearts=[0,0,0].map(function(){return Math.floor(Math.random()*99)+1})}
+function renderHeart(){$('#heartFacts').innerHTML=hearts.map(function(n,k){return '<div class="fact"><small>第'+['一','二','三'][k]+'個數</small><strong>'+n+'</strong></div>'}).join('')}
+var MAXN=99999999;
+function manualBase(){
+  var a=parseInt($('#n1').value,10),b=parseInt($('#n2').value,10),d=parseInt($('#n3').value,10);
+  if(isNaN(a)||a<1||a>MAXN)return null;
+  if(isNaN(b)||b<1)b=a;
+  if(isNaN(d)||d<1)d=a+b;
+  if(b>MAXN||d>2*MAXN)return null;
+  return [a,b,d];
+}
+function renderManual(){
+  var n=manualBase();
+  $('#manualTiles').innerHTML=n?tiles(n,curQ()):'<p class="hint">請填入 1 到 99999999 的整數（第一個數必填）。</p>';
+}
+function renderStep3(){
+  var q=$('#q').value.trim();
+  $('#qshow').textContent=q?'你的問題：「'+q+'」':'';
+  renderTime();renderHeart();renderManual();
+}
+function setMode(m){
+  mode=m;
+  document.querySelectorAll('#seg button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.mode===m?'true':'false')});
+  $('#panelTime').hidden=m!=='time';$('#panelHeart').hidden=m!=='heart';$('#panelManual').hidden=m!=='manual';
+  $('#msg3').textContent='';
+}
+function whenText(info,m){
+  if(m==='time')return '台灣時間 '+info.clock+'，農曆'+info.lunar+'，'+BR[info.hb-1]+'時';
+  return (m==='heart'?'心想隨機取數':'自己填數')+' · 台灣時間 '+info.clock;
+}
+function go(){
+  var q=$('#q').value.trim(), msg=$('#msg3'), now=new Date(), cast, when, Q=qcodes(q);
+  if(!q){step=1;showStep();$('#msg1').textContent='請先寫下想問的事。';$('#q').focus();return}
+  if(mode==='time'){
+    cast=shownTime||timeCast(now,TZ,Q);
+    if(!cast){msg.textContent='這個瀏覽器無法換算時間，請改用其他取數方式。';return}
+    when=whenText(cast.info,'time');
+  }else{
+    var n=(mode==='heart')?hearts.slice():manualBase();
+    if(!n){msg.textContent='請填入 1 到 99999999 的整數（第一個數必填）。';return}
+    cast={upper:md(n[0]+Q[0],8),lower:md(n[1]+Q[1],8),moving:md(n[2]+Q[2],6),info:{clock:clock(now,TZ)}};
+    when=whenText(cast.info,mode)+'，數字 '+n.join('、');
+  }
+  msg.textContent='';
+  var rec={id:Date.now(),when:when,cast:{upper:cast.upper,lower:cast.lower,moving:cast.moving},qs:[{q:q}]};
+  store.unshift(rec); store=store.slice(0,20); save(); renderHist();
+  renderResult(rec,0);
+  goto('result');
+}
+
+function applyScale(v,keep){
+  document.documentElement.style.setProperty('--scale',v);
+  document.querySelectorAll('#fsbar button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.fs===String(v)?'true':'false')});
+  if(keep){try{localStorage.setItem('meihua-fs',String(v))}catch(e){}}
+}
+/* 計算方法頁的範例：用開啟頁面這一刻的台灣時間即時算出 */
+function exLines(x0,lines,hiLow,hiUp){
+  var o='';
+  for(var i=0;i<6;i++){
+    var y=129-17*i, L=lines[i], a=hiLow&&hiLow(i), b=hiUp&&hiUp(i);
+    var parts=[];
+    if(a&&b){parts=[['f-pl',y,4.5],['f-bb',y+4.5,4.5]]}
+    else parts=[[a?'f-pl':(b?'f-bb':'f-fg'),y,9]];
+    parts.forEach(function(q){
+      if(L)o+='<rect class="'+q[0]+'" x="'+x0+'" y="'+q[1]+'" width="64" height="'+q[2]+'" rx="1.5"/>';
+      else o+='<rect class="'+q[0]+'" x="'+x0+'" y="'+q[1]+'" width="26.2" height="'+q[2]+'" rx="1.5"/><rect class="'+q[0]+'" x="'+(x0+37.8)+'" y="'+q[1]+'" width="26.2" height="'+q[2]+'" rx="1.5"/>';
+    });
+  }
+  return o;
+}
+function remTxt(n,k){return n%k===0?'整除，餘數當作 '+k:'餘 '+(n%k)}
+function renderExample(){
+  var c=timeCast(new Date(),TZ,[0,0,0]); if(!c||!$('#exList'))return;
+  var i=c.info, B=build(c), cm=i.clock.match(/(\d+)\/(\d+)\/(\d+) (\d+:\d+)/);
+  $('#exIntro').textContent='以下用你開啟這個頁面的此刻示範傳統算法（還沒加問題碼，問題碼見後面的說明）：'+cm[1]+' 年 '+(+cm[2])+' 月 '+(+cm[3])+' 日 '+cm[4]+'（台灣時間），農曆'+i.lunar+'，'+BR[i.hb-1]+'時。';
+  var T=TRI[c.upper].n, Lw=TRI[c.lower].n, low=c.moving<=3, mvTri=low?c.lower:c.upper;
+  var chg=low?('下卦'+Lw+'變成'+TRI[B.cl].n):('上卦'+T+'變成'+TRI[B.cu].n);
+  $('#exList').innerHTML=
+    '<li>年支：農曆 '+i.ry+' 年是'+BR[i.yb-1]+'年，數為 '+i.yb+'；月 '+i.m+'；日 '+i.d+'。'+i.yb+'＋'+i.m+'＋'+i.d+'＝<b>'+i.a+'</b>。</li>'
+   +'<li>時辰：'+BR[i.hb-1]+'時，數為 '+i.hb+'。'+i.a+'＋'+i.hb+'＝<b>'+i.b+'</b>。</li>'
+   +'<li>上卦：'+i.a+' ÷ 8 '+remTxt(i.a,8)+'，是<b>'+T+'</b>。</li>'
+   +'<li>下卦：'+i.b+' ÷ 8 '+remTxt(i.b,8)+'，是<b>'+Lw+'</b>。</li>'
+   +'<li>動爻：'+i.b+' ÷ 6 '+remTxt(i.b,6)+'，是<b>第 '+c.moving+' 爻</b>。</li>'
+   +'<li>本卦：上'+T+'下'+Lw+'，'+B.ben+'。第 '+c.moving+' 爻一變（'+(B.lines[c.moving-1]?'實線變斷線':'斷線變實線')+'），'+chg+'，得到變卦'+B.bian+'。</li>';
+  $('#fl1').textContent='例：'+i.clock;
+  $('#fl2').textContent=i.lunar+'，'+BR[i.hb-1]+'時（序號 '+i.hb+'）';
+  $('#fl3').textContent=i.a+'　'+i.b+'　'+i.b;
+  $('#fl4').textContent='上卦'+T+'、下卦'+Lw+'、動爻第 '+c.moving+' 爻';
+  $('#fl5').textContent=B.ben+' → '+B.hu_+' → '+B.bian;
+  /* 互卦示意圖 */
+  var hlines=TRI[B.hl].l.concat(TRI[B.hu].l);
+  $('#exHuSvg').innerHTML=
+    exLines(24,B.lines,function(k){return k>=1&&k<=3},function(k){return k>=2&&k<=4})
+   +'<text class="t-fg" x="56" y="24" text-anchor="middle" font-size="14" font-weight="700">本卦</text><text class="t-fg" x="56" y="170" text-anchor="middle" font-size="13">'+B.ben+'</text>'
+   +'<path class="s-mu" fill="none" stroke-width="2" stroke-linecap="round" d="M138 90 H178 M171 84 L178 90 L171 96"/>'
+   +exLines(208,hlines,function(k){return k<=2},function(k){return k>=3})
+   +'<text class="t-fg" x="240" y="24" text-anchor="middle" font-size="14" font-weight="700">互卦</text><text class="t-fg" x="240" y="170" text-anchor="middle" font-size="13">'+B.hu_+'</text>'
+   +'<rect class="f-pl" x="28" y="188" width="12" height="12" rx="2"/><text class="t-fg" x="46" y="199" font-size="12">二、三、四爻 → 下卦</text><rect class="f-bb" x="172" y="188" width="12" height="12" rx="2"/><text class="t-fg" x="190" y="199" font-size="12">三、四、五爻 → 上卦</text>';
+  /* 問題碼範例 */
+  var q='這份工作適合繼續做下去嗎？', Q=qcodes(q), n=[i.a+Q[0],i.b+Q[1],i.b+Q[2]];
+  var qc={upper:md(n[0],8),lower:md(n[1],8),moving:md(n[2],6)}, QB=build(qc);
+  $('#exQ1').textContent='例：問「'+q+'」，問題碼是 '+Q.join('、')+'。前面例子的三個數 '+i.a+'、'+i.b+'、'+i.b+'，就變成 '+n.join('、')+'：';
+  $('#exQList').innerHTML=
+    '<li>'+n[0]+' ÷ 8 '+remTxt(n[0],8)+'，上卦是<b>'+TRI[qc.upper].n+'</b>。</li>'
+   +'<li>'+n[1]+' ÷ 8 '+remTxt(n[1],8)+'，下卦是<b>'+TRI[qc.lower].n+'</b>。</li>'
+   +'<li>'+n[2]+' ÷ 6 '+remTxt(n[2],6)+'，動爻是<b>第 '+qc.moving+' 爻</b>。</li>'
+   +'<li>本卦'+QB.ben+'，互卦'+QB.hu_+'，第 '+qc.moving+' 爻一變，得到變卦'+QB.bian+'。</li>';
+}
+function renderTables(){
+  var h='<tr><th>序</th><th>卦</th><th>象</th><th>五行</th><th>性質</th></tr>',i;
+  for(i=1;i<=8;i++){var t=TRI[i];h+='<tr><td class="num">'+i+'</td><td><b>'+t.n+'</b></td><td>'+t.x+'</td><td>'+t.e+'</td><td>'+t.t+'</td></tr>'}
+  $('#triTable').innerHTML=h;
+  var b='<tr><th>序</th><th>時辰</th><th>時間</th></tr>';
+  for(i=1;i<=12;i++){var st=(2*i+21)%24,en=(st+2)%24;b+='<tr><td class="num">'+i+'</td><td><b>'+BR[i-1]+'時</b></td><td class="num">'+pad(st)+':00–'+pad(en)+':00</td></tr>'}
+  $('#brTable').innerHTML=b;
+}
+function init(){
+  $('#jsWarn').hidden=true;
+  var fs='1';try{fs=localStorage.getItem('meihua-fs')||'1'}catch(e){}
+  if(['0.9','1','1.2','1.4'].indexOf(fs)<0)fs='1';
+  applyScale(fs,false);
+  $('#fsbar').addEventListener('click',function(e){var b=e.target.closest('button');if(b)applyScale(b.dataset.fs,true)});
+  load();renderTables();renderExample();
+  $('#chips').addEventListener('click',function(e){var b=e.target.closest('.chip');if(!b)return;$('#q').value=b.textContent;$('#msg1').textContent='';$('#q').focus()});
+  $('#seg').addEventListener('click',function(e){var b=e.target.closest('button');if(b)setMode(b.dataset.mode)});
+  $('#refresh').addEventListener('click',renderTime);
+  $('#heartBtn').addEventListener('click',function(){
+    drawHearts();renderHeart();
+  });
+  $('#go').addEventListener('click',go);
+  document.querySelectorAll('[data-next]').forEach(function(b){b.addEventListener('click',function(){
+    if(step===1&&!$('#q').value.trim()){$('#msg1').textContent='請先寫下想問的事，再按下一頁。';$('#q').focus();return}
+    $('#msg1').textContent='';
+    if(step<3){step++;if(step===3&&mode==='heart')drawHearts();showStep();window.scrollTo(0,0)}
+  })});
+  document.querySelectorAll('[data-prev]').forEach(function(b){b.addEventListener('click',function(){
+    if(step>1){step--;showStep();window.scrollTo(0,0)}
+  })});
+  document.querySelectorAll('[data-back]').forEach(function(b){b.addEventListener('click',function(){
+    if(curView==='cast'&&step>1){step--;showStep();window.scrollTo(0,0);return}
+    if(curView==='method'||curView==='learn'){goto(opener&&opener!==curView&&!(opener==='result'&&!current)?opener:'home');return}
+    goto('home');
+  })});
+  document.querySelectorAll('[data-home]').forEach(function(b){b.addEventListener('click',function(){goto('home')})});
+  $('#again').addEventListener('click',function(){resetWizard();goto('cast');showStep()});
+  $('#histList').addEventListener('click',function(e){
+    var o=e.target.closest('.open'),d=e.target.closest('.del');
+    if(o){var r=store[+o.dataset.i];if(r){renderResult(r,r.qs.length-1);goto('result')}}
+    if(d){store.splice(+d.dataset.d,1);save();renderHist()}
+  });
+  $('#histClear').addEventListener('click',function(){store=[];save();renderHist()});
+  window.addEventListener('hashchange',route);
+  ['#n1','#n2','#n3'].forEach(function(id){$(id).addEventListener('input',renderManual)});
+  drawHearts();renderHeart();renderHist();route();
+  setInterval(function(){if(curView==='cast'&&step===3&&mode==='time')renderTime()},15000);
+}
+init();
+})();
+</script>
+</body>
+</html>
